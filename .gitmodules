@@ -1,0 +1,9 @@
+[submodule "AdaptorPhysX"]
+	path = AdaptorPhysX
+	url = git@github.com:Mustenaka/AdaptorPhysX.git
+	branch = main
+[submodule "AdaptorPhysX_Native"]
+	path = AdaptorPhysX_Native
+	# Local bootstrap URL. Replace with the canonical remote when one exists.
+	url = file:///D:/Work/Projects/AdaptorPhysX/AdaptorPhysX_Native
+	branch = main

@@ -1,0 +1,47 @@
+# Local agent/editor state
+.claude/settings.local.json
+.vs/
+.idea/
+*.user
+*.suo
+
+# CMake / Ninja outputs
+**/build/
+**/out/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+**/CTestTestfile.cmake
+**/compile_commands.json
+**/_deps/
+**/Testing/
+**/.ninja_deps
+**/.ninja_log
+
+# Native build artifacts
+*.obj
+*.o
+*.lib
+*.dll
+*.exe
+*.exp
+*.ilk
+*.pdb
+*.ptx
+*.cubin
+*.fatbin
+
+# Unity-generated directories
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/MemoryCaptures/
+**/Recordings/
+
+# Local validation logs
+*.log
+
