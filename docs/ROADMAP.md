@@ -60,6 +60,12 @@
 |---|---|---|---|
 | DL-1 | 2026-07-24 | **Git 拓扑**:仓库根为 superproject(承载 `docs/` 与编排/工具链);现有 `AdaptorPhysX/`(Unity)保留历史,登记为 submodule(不吸收/不删其 `.git`、不提交其当前未提交改动、HEAD 保持 `476e74d`);新建 `AdaptorPhysX_Native/` 为**独立 git 仓库**,登记为第二个 submodule,承载 C++ 核心实现。 | 实机发现根目录非 git 仓,而 `AdaptorPhysX/` 是含 20 项未提交改动的嵌套仓;直接根 `git init` 会把它记成 gitlink、无法形成完整 Unity 基线。双 submodule 与 D1「引擎无关的独立 native 库」一致,利于 native 独立版本化 / 跨引擎复用。兜底:若纯本地无 remote 致 submodule 注册受阻,native 可先以独立本地仓承载实现,正式登记待有 remote 补,核心实现不因 git 机制阻塞。 |
 | DL-2 | 2026-07-24 | **CUDA host 编译器**:采用机器现有 **VS2022 MSVC 14.44**(备选 14.38)作为 `cl` 与 `nvcc` host;构建走 **Ninja + MSVC(vcvars)**,不用 VS generator;**禁止 `-allow-unsupported-compiler`**;CUDA arch 本机 Release gate 用 `sm_89`,不开 fast math。 | CUDA 12.6 的 `host_config.h` 拒绝 `_MSC_VER >= 1950`,机器所装 VS2026(cl 19.50)必被 nvcc 拒绝;CMake 3.30.2 亦无 VS2026 生成器。以现成 VS2022 兼容 host 保证 CUDA 后端可构建,不引入未支持编译器风险(先对 VS2026 实测并记录预期报错,再正式采用 VS2022)。 |
+| DL-3 | 2026-07-24 | **距离约束公式**:native 采用标准 XPBD inverse-mass 公式;每约束保存 `lambda`,每个 substep 开始清零;固定粒子 `invMass=0`。遗留 `XDistanceConstraintJob` 仅作结构参照,只以 `invMass=1` 均质用例 sanity check。 | 遗留 job 把 masses 同时用于求和与除数,仅在质量全为 1 时等价;Phase 0 数值权威是 native CPU reference vs native CUDA。 |
+| DL-4 | 2026-07-24 | **CPU/CUDA 对拍**:`abs(a-b) <= atol + rtol*max(abs(a),abs(b))`;step 1 采用 `1e-5`,不超过 60 frames 采用 `1e-4`;使用独立 mild scene。`invMass=0` 粒子要求 bit-exact,碰撞 pair/proxy ID 与 count 要求 exact;仅有书面理由时可对 aggregate metrics 放宽。 | 给 P0-6/P0-7/P0-9 一致且可审核的容差与离散结果契约。 |
+| DL-5 | 2026-07-24 | **Phase 0 perf gate**:400×250=100,000 粒子、199,350 条距离约束、顶行固定,`fixedDt=1/120`,每 frame 2 substeps、8 iterations、无碰撞;GPU resident;warmup 120 frames、sample 600 frames。计时包含 integration/lambda clear/solver/velocity/sync,排除初始化与 readback;median ≤8ms 且 p95 <16.667ms。基准机为 RTX 4070 Laptop 8GB、driver 596.49、CUDA 12.6.20、cc 8.9。 | 固定 workload、计时边界与硬件元数据,使 60+FPS 和回归比较可复现。 |
+| DL-6 | 2026-07-24 | **Phase 0 collision scope**:粒子使用全局 radius;粒子—粒子及球/胶囊/平面代理均做 compliance=0 的法向位置投影;不实现 friction、restitution 或 impulse。 | 锁定 P0-7 最小稳定范围,避免把 Phase 1+ 接触材质扩入地基任务。 |
+| DL-7 | 2026-07-24 | **C ABI v0**:对外符号限于 version/create/destroy/addParticles/addDistanceConstraints/setColliderProxies/step/map/unmap;只用 fixed-width POD、不透明句柄与 `ApxResult`,所有入口捕获异常。 | 固定 Phase 0 的最小引擎无关边界;任何后续破坏性 ABI 改动须先更新本决策留痕。 |
+| DL-8 | 2026-07-24 | **P0-L 范围**:仅归档 `TestConstraint.cs` 与其 `.meta`,不删除 RainbowFolders/Temp/StreamingAssets 等其他候选;Unity 验证若因既有场景问题不能全绿,标 `blocked:needs-human-validation`。 | 遵守“不删、`.meta` 同步、先分支归档”与人类裁决边界。 |
 
 ---
 
