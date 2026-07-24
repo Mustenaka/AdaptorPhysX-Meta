@@ -19,7 +19,7 @@
 | P0-4 | XPBD 固定子步长积分器 + 图着色约束调度 | doing | codex | P0-3 | 固定顺序求解;确定性回归通过 |
 | P0-5 | 确定性归约原语(CPU + CUDA) | doing | codex | P0-1 | 固定顺序归约;禁裸 atomicAdd;两后端语义一致测试 |
 | P0-6 | CUDA 后端:距离约束 kernel | doing | codex | P0-3,P0-5 | 与 CPU 对拍在容差内一致;十万粒子跑通 |
-| P0-7 | GPU 空间哈希碰撞(粒子-粒子、粒子-代理) | todo | — | P0-6 | 球/胶囊/平面代理;稳定;对拍 |
+| P0-7 | GPU 空间哈希碰撞(粒子-粒子、粒子-代理) | doing | codex | P0-6 | 球/胶囊/平面代理;稳定;对拍 |
 | P0-8 | C ABI v0(`apx_c_api.h` + 实现) | todo | — | P0-2,P0-4 | `min_c_host` 驱动一个下落+约束场景;版本查询 |
 | P0-9 | 确定性回归 + CPU/CUDA 对拍 + 性能基准 三套测试 | todo | — | P0-6,P0-8 | CI 本地脚本一键跑;十万粒子 60+FPS 数字入库 |
 | P0-L | 遗留代码归档(`chore/legacy-audit`,先分支+归档不删) | blocked:needs-human-validation | codex | — | 归档前后编译一致;clean baseline 的 ClothSim/SoftbodySim/CollisionTest 各已有 1 个 missing script,需人类验证场景 |
