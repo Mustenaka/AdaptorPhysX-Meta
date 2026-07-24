@@ -12,7 +12,7 @@
 
 | ID | 标题 | status | owner | 依赖 | 验收要点 |
 |---|---|---|---|---|---|
-| P0-0 | 工程骨架:CMake + 目录结构 + 测试框架 + 最小 C 宿主 | todo | — | — | `min_c_host` 能链接空 core 跑通;CMake 生成 CUDA 与 CPU 两目标 |
+| P0-0 | 工程骨架:CMake + 目录结构 + 测试框架 + 最小 C 宿主 | doing | codex | — | `min_c_host` 能链接空 core 跑通;CMake 生成 CUDA 与 CPU 两目标 |
 | P0-1 | Compute 抽象接口 `backend.h`(Buffer/dispatch/reduce/sync) | todo | — | P0-0 | 接口 + CPU 后端桩;单测覆盖 alloc/upload/download |
 | P0-2 | SoA 粒子池 + World 对象 + 生命周期 | todo | — | P0-0 | create/destroy world;加粒子;内存无泄漏(测试) |
 | P0-3 | XPBD 距离约束(CPU 参考实现) | todo | — | P0-1,P0-2 | 与现有 `XDistanceConstraintJob` 数值一致(对照);单测 |
@@ -22,7 +22,7 @@
 | P0-7 | GPU 空间哈希碰撞(粒子-粒子、粒子-代理) | todo | — | P0-6 | 球/胶囊/平面代理;稳定;对拍 |
 | P0-8 | C ABI v0(`apx_c_api.h` + 实现) | todo | — | P0-2,P0-4 | `min_c_host` 驱动一个下落+约束场景;版本查询 |
 | P0-9 | 确定性回归 + CPU/CUDA 对拍 + 性能基准 三套测试 | todo | — | P0-6,P0-8 | CI 本地脚本一键跑;十万粒子 60+FPS 数字入库 |
-| P0-L | 遗留代码归档(`chore/legacy-audit`,先分支+归档不删) | todo | — | — | 按 LEGACY_AUDIT §4;现有 Unity 场景仍可运行 |
+| P0-L | 遗留代码归档(`chore/legacy-audit`,先分支+归档不删) | doing | codex | — | 按 LEGACY_AUDIT §4;现有 Unity 场景仍可运行 |
 
 **Phase 0 Exit Criteria(见 ROADMAP §4):** CPU/CUDA 对拍一致 · 确定性回归通过 · C ABI v0 可独立驱动 · 十万粒子 60+FPS · CC 审核无 P0/P1。
 
