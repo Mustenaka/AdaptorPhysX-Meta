@@ -16,8 +16,8 @@
 | P0-1 | Compute 抽象接口 `backend.h`(Buffer/dispatch/reduce/sync) | doing | codex | P0-0 | 接口 + CPU 后端桩;单测覆盖 alloc/upload/download |
 | P0-2 | SoA 粒子池 + World 对象 + 生命周期 | doing | codex | P0-0 | create/destroy world;加粒子;内存无泄漏(测试) |
 | P0-3 | XPBD 距离约束(CPU 参考实现) | doing | codex | P0-1,P0-2 | 与现有 `XDistanceConstraintJob` 数值一致(对照);单测。NOTE(needs-decision): 遗留 job 质量约定与标准 XPBD 不一致,native 采用标准 invMass 公式,详见 kickoff |
-| P0-4 | XPBD 固定子步长积分器 + 图着色约束调度 | todo | — | P0-3 | 固定顺序求解;确定性回归通过 |
-| P0-5 | 确定性归约原语(CPU + CUDA) | todo | — | P0-1 | 固定顺序归约;禁裸 atomicAdd;两后端语义一致测试 |
+| P0-4 | XPBD 固定子步长积分器 + 图着色约束调度 | doing | codex | P0-3 | 固定顺序求解;确定性回归通过 |
+| P0-5 | 确定性归约原语(CPU + CUDA) | doing | codex | P0-1 | 固定顺序归约;禁裸 atomicAdd;两后端语义一致测试 |
 | P0-6 | CUDA 后端:距离约束 kernel | todo | — | P0-3,P0-5 | 与 CPU 对拍在容差内一致;十万粒子跑通 |
 | P0-7 | GPU 空间哈希碰撞(粒子-粒子、粒子-代理) | todo | — | P0-6 | 球/胶囊/平面代理;稳定;对拍 |
 | P0-8 | C ABI v0(`apx_c_api.h` + 实现) | todo | — | P0-2,P0-4 | `min_c_host` 驱动一个下落+约束场景;版本查询 |
