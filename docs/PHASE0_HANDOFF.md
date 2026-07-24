@@ -1,13 +1,16 @@
 # Phase 0 — Claude Code 审核交接
 
 日期:2026-07-24
-状态:`P0-0` 至 `P0-9` 已置 `review`;`P0-L` 为
-`blocked:needs-human-validation`;未进入 Phase 1。
+状态:`P0-0` 至 `P0-9` 已获本轮 CC APPROVE;`P0-10` 已置 `review`;
+`P0-L` 为 `blocked:needs-human-validation`;未进入 Phase 1。
 
 ## 审核目标
 
 - Native integration:`AdaptorPhysX_Native` 的
   `phase/P0-integration` @ `1870e4cc3cb8bc3df4aa7fce07298a2ce7e9a0de`。
+- P0-10 review:`AdaptorPhysX_Native` 的
+  `chore/P0-10-review-followup` @
+  `6ca73e59ca5f7d44578d0c1057350cd102d14b76`。
 - 遗留归档:`AdaptorPhysX` 的
   `chore/P0-L-legacy-audit` @
   `b2e591cd5f411bd8c7d2f2e3de3f0baf5d1b9436`。
@@ -181,7 +184,26 @@ crosscheck=全绿 · perf=最终 Release 重跑 median **0.9538 ms**
 ABI:none
 Acceptance:一键脚本按 build→unit→determinism→crosscheck→perf 执行;DL-5
 精确 workload 为 100,000 粒子、199,350 约束、2 substeps、8 iterations、
-warmup 120/sample 600;入库 baseline 为 median 0.6701 ms、p95 1.5376 ms。
+warmup 120/sample 600;P0-9 原始单窗 baseline 为 median 0.6701 ms、
+p95 1.5376 ms,其方法学由 P0-10 收尾。
+Open questions:none
+
+Task: P0-10 Phase 0 审核收尾
+What:确认 perf hard gate 只使用 DL-5 绝对阈值;记录七个可追溯窗口并以
+max-median 0.9538 ms/配对 p95 1.8102 ms 替换最快单窗 baseline;记录 laptop
+抖动与百分比仅供参考的政策;为 CPU/CUDA 的 `-0.0F` 规范化补确定性原因注释。
+Files:`tests/perf/{README.md,phase0_dl5_rtx4070_laptop.json,
+phase0_dl5_rtx4070_laptop.md,cuda_distance_100k_benchmark_test.cpp}`,
+`tools/ci_local.ps1`,`src/core/world.cpp`,
+`src/compute/cuda/cuda_distance_pipeline.cpp`。
+Tests: unit=CPU Debug 64/64、Release 63/63;CUDA Debug 79/79、Release 78/78 ·
+determinism=CPU 3/3、CUDA 6/6,与整改前一致 ·
+crosscheck=CUDA Debug/Release 11/11,与整改前一致 ·
+perf=CUDA Debug/Release 3/3;Release 复跑 median 0.6522 ms、
+p95 1.3751 ms,PASS
+ABI:none
+Acceptance:DL-5 workload/阈值未变;baseline K=7≥5 且取最慢 median;无
+baseline 百分比 hard fail;两处确定性注释完成;四配置 local CI 全绿。
 Open questions:none
 
 Task: P0-L 遗留归档
@@ -206,7 +228,8 @@ baseline 已各有 1 个 missing script,归档后没有新增。任何删除仍�
 - PASS — C ABI v0 可由独立纯 C host 驱动,CPU/CUDA 均通过。
 - PASS — DL-5 十万粒子纯距离场景最终重跑 median 0.9538 ms、p95 1.8102 ms,
   高于 60 FPS 门槛。
-- PENDING — Claude Code 审核无 P0/P1。本交接提交不自行把任务置 `done`。
+- PENDING — `P0-0` 至 `P0-9` 已获 CC APPROVE;等待 P0-10 CC 复核。本交接
+  不自行把任务置 `done`。
 
 ## 请 Claude Code 重点审核
 

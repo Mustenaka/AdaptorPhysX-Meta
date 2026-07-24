@@ -22,6 +22,7 @@
 | P0-7 | GPU 空间哈希碰撞(粒子-粒子、粒子-代理) | review | codex | P0-6 | 球/胶囊/平面代理;稳定;对拍 |
 | P0-8 | C ABI v0(`apx_c_api.h` + 实现) | review | codex | P0-2,P0-4 | `min_c_host` 驱动一个下落+约束场景;版本查询 |
 | P0-9 | 确定性回归 + CPU/CUDA 对拍 + 性能基准 三套测试 | review | codex | P0-6,P0-8 | CI 本地脚本一键跑;十万粒子 60+FPS 数字入库 |
+| P0-10 | Phase 0 审核收尾:性能基线方法学 + 确定性不变量注释 | review | codex | P0-9 | DL-5 绝对阈值为权威门禁;K≥5 采样取保守基线;补 `-0.0F` 规范化原因注释;四配置门禁不变 |
 | P0-L | 遗留代码归档(`chore/legacy-audit`,先分支+归档不删) | blocked:needs-human-validation | codex | — | 归档前后编译一致;clean baseline 的 ClothSim/SoftbodySim/CollisionTest 各已有 1 个 missing script,需人类验证场景 |
 
 **Phase 0 Exit Criteria(见 ROADMAP §4):** CPU/CUDA 对拍一致 · 确定性回归通过 · C ABI v0 可独立驱动 · 十万粒子 60+FPS · CC 审核无 P0/P1。
