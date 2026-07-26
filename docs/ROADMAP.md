@@ -67,6 +67,11 @@
 | DL-7 | 2026-07-24 | **C ABI v0**:对外符号限于 version/create/destroy/addParticles/addDistanceConstraints/setColliderProxies/step/map/unmap;只用 fixed-width POD、不透明句柄与 `ApxResult`,所有入口捕获异常。 | 固定 Phase 0 的最小引擎无关边界;任何后续破坏性 ABI 改动须先更新本决策留痕。 |
 | DL-8 | 2026-07-24 | **P0-L 范围**:仅归档 `TestConstraint.cs` 与其 `.meta`,不删除 RainbowFolders/Temp/StreamingAssets 等其他候选;Unity 验证若因既有场景问题不能全绿,标 `blocked:needs-human-validation`。 | 遵守“不删、`.meta` 同步、先分支归档”与人类裁决边界。 |
 
+> **NOTE(needs-decision) — 候选 DL-9(尚未锁定):** P1-0 当前按 Unity
+> 惯例把 `adaptorphysx.dll` 直接提交到 `Assets/`,并把 CUDA 12.6 shared
+> runtime `cudart64_12.dll` 同目录随附。是否保持二进制入库,以及 cudart
+> 最终采用同目录随附还是独立 redistributable/install pipeline,须由人类裁决。
+
 ---
 
 ## 3. 顶层架构一览

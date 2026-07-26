@@ -4,7 +4,9 @@
 > `status`: `todo → doing → review → done`(或 `blocked`)。任务号 `P{阶段}-{序号}`。
 > Codex 认领置 `doing`+owner;交审置 `review`;Claude Code 通过置 `done`。
 
-**当前阶段:** Phase 0 · **最后更新:** 2026-07-24
+**当前阶段:** Phase 1(P1-0;P0-L 人工验证待定) · **最后更新:** 2026-07-26
+
+> P0-0〜P0-10 已 CC 审核 **APPROVE** 并 `done`;CC 于 2026-07-26 独立复跑四配置门禁(cpu/cuda × Debug/Release)全绿、min_c_host CPU/CUDA 实机通过。仅剩 `P0-L` 待人工 Unity 场景验证。
 
 ---
 
@@ -12,17 +14,17 @@
 
 | ID | 标题 | status | owner | 依赖 | 验收要点 |
 |---|---|---|---|---|---|
-| P0-0 | 工程骨架:CMake + 目录结构 + 测试框架 + 最小 C 宿主 | review | codex | — | `min_c_host` 能链接空 core 跑通;CMake 生成 CUDA 与 CPU 两目标 |
-| P0-1 | Compute 抽象接口 `backend.h`(Buffer/dispatch/reduce/sync) | review | codex | P0-0 | 接口 + CPU 后端桩;单测覆盖 alloc/upload/download |
-| P0-2 | SoA 粒子池 + World 对象 + 生命周期 | review | codex | P0-0 | create/destroy world;加粒子;内存无泄漏(测试) |
-| P0-3 | XPBD 距离约束(CPU 参考实现) | review | codex | P0-1,P0-2 | 与现有 `XDistanceConstraintJob` 数值一致(对照);单测。NOTE(needs-decision): 遗留 job 质量约定与标准 XPBD 不一致,native 采用标准 invMass 公式,详见 kickoff |
-| P0-4 | XPBD 固定子步长积分器 + 图着色约束调度 | review | codex | P0-3 | 固定顺序求解;确定性回归通过 |
-| P0-5 | 确定性归约原语(CPU + CUDA) | review | codex | P0-1 | 固定顺序归约;禁裸 atomicAdd;两后端语义一致测试 |
-| P0-6 | CUDA 后端:距离约束 kernel | review | codex | P0-3,P0-5 | 与 CPU 对拍在容差内一致;十万粒子跑通 |
-| P0-7 | GPU 空间哈希碰撞(粒子-粒子、粒子-代理) | review | codex | P0-6 | 球/胶囊/平面代理;稳定;对拍 |
-| P0-8 | C ABI v0(`apx_c_api.h` + 实现) | review | codex | P0-2,P0-4 | `min_c_host` 驱动一个下落+约束场景;版本查询 |
-| P0-9 | 确定性回归 + CPU/CUDA 对拍 + 性能基准 三套测试 | review | codex | P0-6,P0-8 | CI 本地脚本一键跑;十万粒子 60+FPS 数字入库 |
-| P0-10 | Phase 0 审核收尾:性能基线方法学 + 确定性不变量注释 | review | codex | P0-9 | DL-5 绝对阈值为权威门禁;K≥5 采样取保守基线;补 `-0.0F` 规范化原因注释;四配置门禁不变 |
+| P0-0 | 工程骨架:CMake + 目录结构 + 测试框架 + 最小 C 宿主 | done | codex | — | `min_c_host` 能链接空 core 跑通;CMake 生成 CUDA 与 CPU 两目标 |
+| P0-1 | Compute 抽象接口 `backend.h`(Buffer/dispatch/reduce/sync) | done | codex | P0-0 | 接口 + CPU 后端桩;单测覆盖 alloc/upload/download |
+| P0-2 | SoA 粒子池 + World 对象 + 生命周期 | done | codex | P0-0 | create/destroy world;加粒子;内存无泄漏(测试) |
+| P0-3 | XPBD 距离约束(CPU 参考实现) | done | codex | P0-1,P0-2 | 与现有 `XDistanceConstraintJob` 数值一致(对照);单测。NOTE(needs-decision): 遗留 job 质量约定与标准 XPBD 不一致,native 采用标准 invMass 公式,详见 kickoff |
+| P0-4 | XPBD 固定子步长积分器 + 图着色约束调度 | done | codex | P0-3 | 固定顺序求解;确定性回归通过 |
+| P0-5 | 确定性归约原语(CPU + CUDA) | done | codex | P0-1 | 固定顺序归约;禁裸 atomicAdd;两后端语义一致测试 |
+| P0-6 | CUDA 后端:距离约束 kernel | done | codex | P0-3,P0-5 | 与 CPU 对拍在容差内一致;十万粒子跑通 |
+| P0-7 | GPU 空间哈希碰撞(粒子-粒子、粒子-代理) | done | codex | P0-6 | 球/胶囊/平面代理;稳定;对拍 |
+| P0-8 | C ABI v0(`apx_c_api.h` + 实现) | done | codex | P0-2,P0-4 | `min_c_host` 驱动一个下落+约束场景;版本查询 |
+| P0-9 | 确定性回归 + CPU/CUDA 对拍 + 性能基准 三套测试 | done | codex | P0-6,P0-8 | CI 本地脚本一键跑;十万粒子 60+FPS 数字入库 |
+| P0-10 | Phase 0 审核收尾:性能基线方法学 + 确定性不变量注释 | done | codex | P0-9 | DL-5 绝对阈值为权威门禁;K≥5 采样取保守基线;补 `-0.0F` 规范化原因注释;四配置门禁不变 |
 | P0-L | 遗留代码归档(`chore/legacy-audit`,先分支+归档不删) | blocked:needs-human-validation | codex | — | 归档前后编译一致;clean baseline 的 ClothSim/SoftbodySim/CollisionTest 各已有 1 个 missing script,需人类验证场景 |
 
 **Phase 0 Exit Criteria(见 ROADMAP §4):** CPU/CUDA 对拍一致 · 确定性回归通过 · C ABI v0 可独立驱动 · 十万粒子 60+FPS · CC 审核无 P0/P1。
@@ -33,7 +35,7 @@
 
 | ID | 标题 | status | owner | 依赖 | 验收要点 |
 |---|---|---|---|---|---|
-| P1-0 | Unity native plugin 打包 + C# `NativeMethods`/SafeHandle 绑定 | todo | — | P0-8 | Unity 调 `apxStep` 跑通;先回读兜底 |
+| P1-0 | Unity native plugin 打包 + C# `NativeMethods`/SafeHandle 绑定 | blocked:needs-human | codex | P0-8 | Windows x64 CPU/CUDA EditMode 6/6;回读兜底已实现。NOTE(needs-decision):候选 DL-9——确认 native DLL 是否入库及 cudart 随附方式后转 `review` |
 | P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | todo | — | P0-4 | 各向异性可见可调;对拍 |
 | P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | todo | — | P1-1 | 拉力下从局部裂口扩展 |
 | P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | todo | — | P1-0 | 渲染跟随仿真形变;无穿帮 |
