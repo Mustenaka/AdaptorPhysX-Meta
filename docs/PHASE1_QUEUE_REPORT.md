@@ -11,13 +11,15 @@
 - native `cpu/cuda × Debug/Release` 四配置在每个任务上均通过。
 - Unity 2022.3.54f1 batchmode EditMode 由 P1-1 的 8/8 增长至
   P1-8 的 K5 各 30/30；P1-1、P1-2 审核复验后的当前集成线为 32/32。
+  P1-3 补齐自动绑定、法线和 direct NativeArray 通路后为 K5 各 34/34。
   所有正式结果均为 0 failed、0 skipped、0 inconclusive、0 compile errors。
 - 所有绝对性能门均通过；没有任务标记 `blocked:perf`，因此未追加 P1-9。
-- C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 升至 v0.2、
-  P1-4 升至 v0.3；P1-2/P1-5～P1-8 不改 ABI。已冻结 v0.0 九个
+- C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 先升至 v0.2、
+  P1-4 升至 v0.3，本次 P1-3 补齐范围再升至 v0.4；P1-2/P1-5～P1-8
+  不改 ABI。已冻结 v0.0 九个
   symbols、既有 POD 布局以及 16-byte `ApxDistanceConstraintDesc` 均保持不变。
-- 新增 DL-10～DL-16；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
-  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-16。
+- 新增 DL-10～DL-17；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
+  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-17。
 - 未删除、移动文件或改变既有 Unity GUID；新增 Unity 资产均带 `.meta`。
 - P0-L 保持 `blocked:needs-human-validation`，未触碰其 Unity 场景人工验证。
 
@@ -30,7 +32,7 @@
 |---|---|---|---|---|---|
 | P1-1 | review | `feat/P1-1-cloth-anisotropy` | `4fc4530` | `08b1040` | `eb467f4` / `721f485` |
 | P1-2 | review | `feat/P1-2-tearing` | `c8308df` | `a1ac220` | `ff87d2a` / `290b6c4` |
-| P1-3 | review | `feat/P1-3-dual-grid-mapping` | `11bb0cc` | `c114bfb` | `d707b04` / `aa3c117` |
+| P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | 待本次根合入记录 |
 | P1-4 | review | `feat/P1-4-cut-query` | `10cb958` | `7fcfb8e` | `af38bc9` / `df69875` |
 | P1-5 | review | `feat/P1-5-render-mesh-cut` | `de7f0ba` | `9c221e1` | `c17ed16` / `a52aaee` |
 | P1-6 | review | `feat/P1-6-blade-input-grab` | `5b3646b` | `2cf9179` | `41f93e2` / `7cba7ed` |
@@ -79,14 +81,26 @@
 
 ### P1-3：确定性双网格映射
 
-- native：CPU Debug 80/80 unit、6/6 determinism；CPU Release 79/79、6/6；
-  CUDA Debug 97/97、12/12、14/14 crosscheck、2 perf pass + 2 Release-only skip；
-  CUDA Release 96/96、12/12、14/14、4/4 perf。
-- Unity：12/12；XML `AdaptorPhysX_Native/out/P1-3-unity/results.xml`。
-- perf：K5 保守 median `4.5977 ms`、paired p95 `6.2712 ms`；
-  通过 median ≤ 8 ms、p95 < 16.667 ms。
-- ABI / DL：v0.1 → v0.2，新增 additive render-binding POD 与 2 个 exports；
-  新增 DL-12。
+- 当前补齐交付：native integration `6492f4d`，Unity integration
+  `4c663aa`；分支均为 `feat/P1-3-dual-mesh`。
+- native：CPU Debug 94/94 unit、8/8 determinism；CPU Release 93/93、8/8；
+  CUDA Debug 112/112、16/16、17/17 crosscheck、2 perf pass + 3
+  Release-only skip；CUDA Release 111/111、16/16、17/17、5/5 perf。
+- native perf workload：100,000 particles、298,701 cloth、297,405 bend、
+  100,000 render vertices、198,702 render triangles。K5 保守 resident median
+  `4.4312 ms`、paired p95 `5.8276 ms`；两次 position/normal readback
+  保守 median `0.8831 ms`。
+- Unity：五个独立 batchmode 窗口均 34/34；正式 XML 为
+  `AdaptorPhysX_Native/out/P1-3-unity/results-final5-k1.xml` ～
+  `results-final5-k5.xml`。
+- Unity perf K5 median：`7.0138 / 7.0262 / 6.9092 / 7.0066 / 6.8692 ms`；
+  保守 median `7.0262 ms`、最大 p95 `8.4177 ms`、每窗 0 B managed GC，
+  通过 16.667/33.334 ms 门。
+- ABI / DL：保留 DL-12 的 v0.2 caller-provided mapping；本次 v0.3 → v0.4
+  纯 additive，新增 auto bind / serialized binding / render topology /
+  normal 四个 exports，精确集合 19；新增 DL-17。
+- plugin：native baseline `81fde7e`，`adaptorphysx.dll` SHA-256
+  `EBFF37B5EAD3F7BC066B2F84E208F2CA76B6F92BB9571253A54268A126A07EF8`。
 - blocked：无。
 
 ### P1-4：确定性断键切割与运行时粒子分裂
@@ -173,6 +187,7 @@
 | DL-14 | P1-6 | fixed-tick sampling、accepted-anchor 距离门、bounded stable FIFO、双 consumer 与 grab lifecycle。 |
 | DL-15 | P1-7 | runtime split collision scratch 强提交、canonical seam contact 与 CPU/CUDA 固定求解顺序。 |
 | DL-16 | P1-8 | replay schema、scene fixed-tick ordering 与 100k Unity `step + render readback` K5 方法学。 |
+| DL-17 | P1-3 | stable closest-triangle auto bind、serialized binding、CSR area-weighted GPU normal、direct NativeArray fallback 与 additive ABI v0.4。 |
 
 完整内容与理由见 `docs/ROADMAP.md`；D1–D10 与 DL-1～DL-10 的既有内容未修改。
 
@@ -200,7 +215,10 @@
 - P1-2 审核复验后的当前 submodule 集成点：
   - native：`d56bc7e1f9ae18aa1c09fc2d0f3babaad0e190e6`
   - Unity：`1bc96b0d735bd40a42025e90561010ee51cb8d4d`
-- 三仓均位于 `phase/P1-integration`；native 与 Unity 工作树 clean。
+- P1-3 补齐交付后的当前 submodule 集成点：
+  - native：`6492f4d5c263dc8616089887446d75ad4dd649a4`
+  - Unity：`4c663aa585dba55a0bee7d860612957501517112`
+- native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。
 
