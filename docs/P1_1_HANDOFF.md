@@ -13,6 +13,7 @@
 - Unity plugin/README commit：`4f681dd`
 - Unity integration：`2d9af6b`
 - superproject feature delivery：`cd97686`
+- superproject integration merge：`510f7d8`
 
 ### 审核发现处理
 
