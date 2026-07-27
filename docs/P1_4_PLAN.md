@@ -23,8 +23,8 @@ particle slot，不做运行时 particle/CUDA/collision buffer 重分配。
    建立同长度 slot active mask；building add 激活前缀 slot。
 2. C ABI 不修改 48-byte `ApxWorldDesc`。新增 additive
    `apxCreateWorldWithParticleCapacity(desc, maximumParticleCapacity, outWorld)`；
-   既有 `apxCreateWorld` 保持可用，并以 `initialParticleCapacity` 作为其保守
-   maximum。显式新入口用于需要 runtime split 的 world。
+   既有 `apxCreateWorld` 保持原有 reserve-only 语义且不提供 inactive slot，
+   避免改变已发布行为；需要 runtime split 的 world 显式使用新入口。
 3. CUDA 在 kBuilding→kRunning materialize、首个 substep 前，按同一 maximum
    一次分配 particle 与 P0-7 spatial-hash/collision buffers；cut 仅上传新 active
    prefix 和 endpoint/active-flag/schedule 数据，不 free/reallocate device buffer。
