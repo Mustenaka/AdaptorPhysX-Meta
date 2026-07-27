@@ -4,7 +4,7 @@
 > `status`: `todo → doing → review → done`(或 `blocked`)。任务号 `P{阶段}-{序号}`。
 > Codex 认领置 `doing`+owner;交审置 `review`;Claude Code 通过置 `done`。
 
-**当前阶段:** Phase 1(P1-0/P1-0a done;P1-1 计划待 CC APPROVE;P0-L 人工验证待定) · **最后更新:** 2026-07-27
+**当前阶段:** Phase 1(P1-0/P1-0a done;P1-1 doing;P0-L 人工验证待定) · **最后更新:** 2026-07-27
 
 > P0-0〜P0-10 已 CC 审核 **APPROVE** 并 `done`;CC 于 2026-07-26 独立复跑四配置门禁(cpu/cuda × Debug/Release)全绿、min_c_host CPU/CUDA 实机通过。仅剩 `P0-L` 待人工 Unity 场景验证。
 
@@ -37,7 +37,7 @@
 |---|---|---|---|---|---|
 | P1-0 | Unity native plugin 打包 + C# `NativeMethods`/SafeHandle 绑定 | done | codex | P0-8 | Windows x64 CPU/CUDA EditMode 6/6;回读兜底已实现;CC APPROVE(2026-07-26 逐项实机核对)。DL-9 已锁定(DLL+cudart 入库) |
 | P1-0a | native→Unity 构建+复制脚本(DL-9)+ 标注 DLL 为生成物 | done | codex | P1-0 | 一键构建/复制通过;本次源/目标 hash 一致;九导出、唯一 NVIDIA 直接依赖与 Unity EditMode 6/6 证明功能等价;README 已标注生成物与 VC++ 前置 |
-| P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | todo | — | P0-4 | 各向异性可见可调;对拍 |
+| P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | doing | codex | P0-4 | 各向异性可见可调;对拍 |
 | P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | todo | — | P1-1 | 拉力下从局部裂口扩展 |
 | P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | todo | — | P1-0 | 渲染跟随仿真形变;无穿帮 |
 | P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | todo | — | P0-7,P1-1 | 沿轨迹断键;粒子分裂两侧独立 |
