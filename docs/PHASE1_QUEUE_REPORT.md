@@ -60,7 +60,8 @@
 
 ### P1-2：确定性撕裂与邻域应力传播
 
-- 审核复验 integration：native `d56bc7e`；Unity `1bc96b0`。
+- 审核复验交付：superproject feature `47a74c1`；native integration
+  `d56bc7e`；Unity integration `1bc96b0`。
 - native：CPU Debug 90/90 unit、8/8 determinism；CPU Release 89/89、8/8；
   CUDA Debug 108/108、16/16、17/17 crosscheck、2 perf pass + 3
   Release-only skip；CUDA Release 107/107、16/16、17/17、5/5 perf。

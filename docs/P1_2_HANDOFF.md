@@ -14,6 +14,7 @@
 - Unity managed commit：`974becb`
 - Unity plugin/README commit：`930ff50`
 - Unity integration：`1bc96b0`
+- superproject feature delivery：`47a74c1`
 
 ### 实施与离散证据
 
