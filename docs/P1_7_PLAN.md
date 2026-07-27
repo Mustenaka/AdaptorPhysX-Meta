@@ -1,52 +1,71 @@
-# P1-7 实施计划：裂口两侧确定性自碰撞
+# P1-7 实施计划：动态拓扑邻接排除的确定性布料自碰撞
 
 > 状态：已按 Phase 1 自动化队列授权自批准
-> 分支：`feat/P1-7-seam-self-collision`
-> 前置：P0-7、P1-2 与 P1-4 已完成并处于 `review`
+> 分支：`feat/P1-7-self-collision`
+> 前置：P0-7、P1-2 已完成并处于 `review`；P1-4 的 runtime split 能力作为覆盖范围一并回归
 
-## 目标
+## 目标与验收解释
 
-让 P1-4 在子步边界生成的 stable split particle 立即进入既有 P0-7 粒子自碰撞管线，
-从而使裂口两侧在 CPU/CUDA 上确定性分开、受约束卷曲并继续碰撞。保持 particle ID
-只追加不重排，contact diagnostics 使用 canonical pair ID，既有图着色和固定归约顺序不变。
+在既有 P0-7 deterministic spatial hash 与 Jacobi 每粒子唯一写者路径上完成布料自碰撞：
 
-## 实现
+1. 仍 active 的 cloth distance constraint，其两个端点互相排除，防止布料结构邻边被粒子半径
+   反复撑开而自锁；冻结的 P0 legacy `DistanceConstraint` collision 行为保持 bit-compatible。
+2. P1-2 tear 或 P1-4 cut 将 cloth `activeFlags[id]` 从 `1` 翻为 `0` 后，该 canonical particle
+   pair 从同一子步后续 collision layer 起恢复参与；不压缩数组、不重排 ID、不造第二套提交时序。
+3. P1-4 激活的 split particle 继续沿用 DL-15 的 stable-ID fallback normal 与 fixed collision
+   pipeline，使裂口两侧可分开、折叠后继续碰撞且 60 帧内保持有限稳定。
+4. 严格遵守 DL-6：只做 `compliance=0` 法向位置投影，不加入 friction、restitution 或 impulse。
+   “卷曲”验收限定为受 bend/外力驱动的稳定折叠与接触，不承诺切向摩擦塑形。
 
-1. 修复 CPU `World::cut` 的运行时容量增长：在提交新拓扑前，随 particle storage 一并准备
-   collision position scratch 与 spatial-hash entries；所有分配成功后再统一提交，失败保持
-   world 原样。未启用粒子碰撞时不引入多余 scratch。
-2. CUDA 保持 topology-seal 时的 2× 预分配策略，并用 cut 后首帧/60 帧用例证明新增 particle
-   可进入现有 stable sort、canonical pair 与 Jacobi collision solve，不增加裸浮点 atomic。
-3. seam fixture 固定使用稳定 ID：中心 particle 在 blade 两侧各连接一条 cloth constraint；
-   cut 按 ID 升序复制中心 particle 并只重绑正侧约束。新旧 particle 初始重合，首个 collision
-   solve 必须生成精确 `(sourceId, splitId)` pair，随后确定性分开。
-4. 新增 `DL-15`，锁定 runtime split 与 self-collision scratch 的容量不变量、canonical seam
-   contact 以及 CPU/CUDA 的固定提交顺序。
+## 实现方案
 
-## 测试与门禁
+1. 新增 core-only self-collision filter：对 cloth distance endpoints 生成按
+   `(canonicalPairKey, stableConstraintId)` 升序的 records；查询扫描相同 key 的连续区间，
+   只要任一对应 `activeFlags[id] == 1` 就排除。
+2. `World` 在 building 阶段新增 cloth constraint 后确定性重建过滤索引；P1-4 cut 改写 endpoint
+   后在 topology commit 中一并重建。CPU collision solve 与 diagnostics 共用同一查询，
+   避免求解/观测语义分叉。
+3. CUDA pipeline 创建时上传相同 canonical key/constraint-ID buffers。tear classification
+   直接更新既有 device `activeFlags`，collision kernel 与 contact count/write kernels 当场读取，
+   因而断裂恢复无需 host readback。cut 已有 host boundary commit 改写 endpoints 时，在既有
+   constraint-count 容量内重建并上传 cloth records。
+4. kernel 仍保持一线程唯一写一个 particle、stable spatial-hash 遍历和固定累加顺序；
+   filter 只跳过 pair，不增加浮点 atomic、fast-math、随机数或 wall-clock 状态。
+5. 新增 DL-19，锁定“直接相连”在本布料模块中指二体 cloth distance endpoints；P0 legacy
+   distance 路径保持冻结语义。四体 bend stencil 不额外扩张为全连接排除，bend 的 supporting
+   cloth edge 由对应 active cloth constraint 管理。
 
-- unit：覆盖启用/禁用粒子碰撞、cut 后 scratch 扩容、首帧 seam pair、非法输入/退化 query、
-  强异常保证与两侧分离。
-- determinism：CPU 与 CUDA 各自对同一 cut+collision 输入独立运行两次 60 帧，逐帧对
-  positions/previousPositions/velocities/inverseMasses、constraint endpoints/active flags 和
-  collision pair/proxy diagnostics 做全状态 bit hash。
-- crosscheck：CPU/CUDA 的 cut result、split source IDs、constraint endpoints/flags 与所有
-  contact IDs/counts/flags 精确相等；浮点在 step 1 使用 `1e-5`、60 帧使用 `1e-4`。
-  fixture 以显式 margin 前置断言避开接触与 cut 临界值。
-- perf：固定 CUDA Release workload 为 400×250（100,000）粒子、250 个 seam split、
-  cut 后 100,250 particles、1/120 s fixed step、每个 60 Hz frame 两个 substeps、每子步
-  1 iteration；120 帧 warm-up、600 帧采样。K≥5 独立进程取最保守 median，绝对门为
-  median ≤ 16.667 ms、p95 ≤ 33.334 ms；另记录一次性 cut latency、GPU/CPU/工具链。
-- native：`tools/ci_local.ps1` 的 CPU/CUDA × Debug/Release 全绿；P0 legacy test sources
-  零差异且全部通过。
-- Unity：新增 CPU/CUDA seam cut+collision EditMode 覆盖，batchmode 0 failed /
-  0 skipped / 0 compile errors，XML 落盘到 `AdaptorPhysX_Native/out/P1-7-unity/`。
+## 测试
 
-## ABI、交付与停止线
+- unit：
+  - overlapping active cloth 直接邻边不进入 contact diagnostics；
+  - legacy `DistanceConstraint` 继续产生冻结的 P0 collision 结果；
+  - cloth threshold 使用显式 margin，`classifyClothTearsCpu` 后 active flag 精确变 `0`，
+    同 pair 精确恢复为 contact；
+  - parallel cloth constraints 中任一 active 时仍排除，全部 broken 才恢复；
+  - 密集重叠输出有限，固定粒子位置/前态/速度 bit-exact；
+  - 既有 runtime split seam、禁用 collision、非法输入回归。
+- determinism：CPU/CUDA 各自独立运行同一 active→broken 裂口场景两次 60 帧，逐帧 hash
+  全粒子状态、active flags、canonical contact IDs/counts，要求逐位相等。
+- crosscheck：CPU/CUDA 每帧 contact pair IDs/counts 与 flags `EXPECT_EQ`；位置按 DL-4
+  step 1=`1e-5`、≤60 frames=`1e-4`；fixture 对 break/contact 临界值写显式 margin 断言。
+- perf：独立 CUDA Release 100k cloth/self-collision workload，120 warm-up + 600 samples，
+  K≥5 独立进程取最保守 median；固定 workload 不下调，记录 median/p95、过滤索引内存、
+  GPU/CPU/driver/CUDA/compiler。绝对门为 median ≤16.667 ms、p95 ≤33.334 ms。
+- Unity EditMode：数值验证 active 邻边不自撞、tear 后恢复 contact、裂口 60 帧有限且分离；
+  CPU/CUDA 可用时均覆盖，0 failed / 0 skipped / 0 compile errors，XML 落盘
+  `AdaptorPhysX_Native/out/P1-7-unity/`。
 
-- 不新增 C ABI 符号，不改既有 POD，保持 ABI v0.3 与 15-symbol 精确集合。
-- native 实现变更会按溯源顺序重新同步 Unity plugin：native commit/clean → managed tests
-  commit/clean → sync → EditMode → 单独提交 DLL 与 README SHA-256/baseline。
-- 不修改 P0 legacy tests、DL-4/DL-5、D1–D10 或既有 DL；不删除文件、不触碰 P0-L。
-- 性能门失败时如实标 `blocked:perf`、追加 P1-9 并继续 P1-8；其余门失败按依赖关系记录。
-- 完成后写 `docs/P1_7_HANDOFF.md`，TASKS 状态置 `review`，不置 `done`。
+## ABI、门禁与交付
+
+- 不新增 C ABI symbol、不改 POD、不 bump ABI；保持当前 v0.6 / 22-symbol 精确集合。
+- native 四配置 `tools/ci_local.ps1` 全绿；P0 frozen legacy sources `git diff --exit-code`。
+- 按 native commit/clean → managed commit/clean → plugin sync → Unity EditMode →
+  单独 plugin DLL/README SHA-256 commit 的顺序交付。
+- 不改 DL-4/DL-6 或既有 DL，不删文件，不触碰 P0-L；用户未跟踪草稿不读取、不暂存。
+- perf 失败则如实标 `blocked:perf` 并追加 P1-9；完成只将 TASKS 置 `review`，不置 `done`。
+
+## Open questions
+
+- DL-6 禁止 friction/restitution，因此可证明的是法向不穿透与受既有 bend/外力驱动的稳定折叠。
+  若产品要求布料接触后的切向抓附或更强“卷曲手感”，需后续人类裁决接触材质模型；本任务不扩权。
