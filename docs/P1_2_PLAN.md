@@ -4,6 +4,18 @@
 > 分支：`feat/P1-2-tearing`  
 > 前置：P1-1 已进入 `review`，其 v0.1 active/query 数据通路可复用
 
+## 审核复验补充（2026-07-27）
+
+按已获 APPROVE 的联合计划 §9.2 在 P1-1 审核修正后的当前集成线复验。生产路径
+继续复用既有 `activeFlags`、`breakLengthSquared`、
+`supportingClothConstraint` 与 broken-ID query；不改 descriptor、不新增 ABI
+symbol、不 bump version。本次重点把 determinism/crosscheck trace 显式扩展为：
+
+- 每条约束的首次 broken substep（未断裂使用固定 sentinel）；
+- 每帧累计、升序的 broken-ID 集合；
+- CPU/CUDA 首断 substep 与 broken IDs 精确相等；
+- literal notch 为 ID 0 / substep 1，共享端点邻边为 ID 1 / substep 2。
+
 ## 目标
 
 在不改变 ABI v0.1 布局和符号集合的前提下，实现 cloth distance 的阈值断裂、
