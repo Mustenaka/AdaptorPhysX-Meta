@@ -8,8 +8,10 @@
 - 状态：`review`，等待 Claude Code 审核；未置 `done`。
 - 分支：superproject / native / Unity 均为 `feat/P1-4-sim-cut`。
 - native：`b831cc9` `feat(P1-4): 实现预留粒子池确定性切割`。
+- native integration：`9a353f3`。
 - Unity managed：`a663e41` `feat(P1-4): 接入固定容量切割与详情查询`。
 - Unity plugin：`27ea2b1` `chore(P1-4): 同步 v0.5 Unity 插件`。
+- Unity integration：`bf0d6d8`。
 - superproject pointer：`fa465ff` `chore(P1-4): 更新 native 与 Unity 指针`。
 
 ## What
