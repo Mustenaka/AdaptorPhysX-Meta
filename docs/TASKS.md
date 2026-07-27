@@ -40,7 +40,7 @@
 | P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | review | codex | P0-4 | 审核修正后四配置全绿；current 退化执行有限合法投影；K5 保守 median 5.0368ms/p95 6.7639ms，broken-ID query 0.7602ms；Unity 32/32；待 CC 审核 |
 | P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | review | codex | P1-1 | 复验后四配置全绿；ID 0/substep 1、共享端点 ID 1/substep 2，逐帧累计 IDs 与首次 broken substep 显式入 hash 且 CPU/CUDA exact；K5 median 4.7576ms/p95 6.4417ms；Unity 32/32；待 CC 审核 |
 | P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | review | codex | P1-0 | 确定性最近三角形绑定、可序列化 binding、GPU position/area-weighted normal、Unity direct NativeArray 写回；ABI v0.4/19 exports；native K5 4.4312ms、Unity K5 7.0262ms/0B GC；待 CC 审核 |
-| P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | review | codex | P0-7,P1-1 | CPU/CUDA stable-ID 断键、单向 active flag、运行时粒子分裂与确定性 schedule rebuild；ABI v0.3；K5 保守 median 5.2034ms/p95 7.6805ms；Unity 14/14；待 CC 审核 |
+| P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | review | codex | P0-7,P1-1 | `feat/P1-4-sim-cut`：DL-11 显式 maximum + 最低 inactive slot；ABI v0.5 / 21 exports；四配置、K5 perf、Unity 36/36 全绿，待 Claude Code 审核 |
 | P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | review | codex | P1-3,P1-4 | finite-segment stable clipping、三角形内部 seam pair、normal/UV 插值与 60 段 hash 全绿；100k triangles K5 保守 median 33.1249ms；Unity 19/19；待 CC 审核 |
 | P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | review | codex | P1-4 | fixed-tick stable FIFO 刀刃轨迹与 Drag/Pin grab lifecycle；100k samples K5 保守 median 31.0642ms；Unity 23/23；待 CC 审核 |
 | P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | review | codex | P0-7,P1-2 | runtime split collision scratch + canonical seam pair；四配置/Unity 25/25 全绿；100,250 particles K5 保守 median 3.1066ms、p95 5.0950ms；待 CC 审核 |
