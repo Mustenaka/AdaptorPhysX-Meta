@@ -1,5 +1,66 @@
 # P1-2 交接：确定性撕裂与邻域应力传播
 
+## 审核复验（2026-07-27）
+
+本节记录在 P1-1 审核修正后的当前 Phase 1 集成线上，按已获 APPROVE 的
+`docs/P1_1_P1_2_PLAN.md` §9.2 所做的最终复验；下文原始 P1-2 交付数字保留作
+历史基线，但当前测试计数、Unity baseline 与插件 hash 以本节为准。
+
+- superproject plan commit：`61c21fd`
+- native feature commits：
+  - `89a33f1` `test(P1-2): 固化首次断裂子步与累计 ID`
+  - `091fd20` `perf(P1-2): 记录撕裂复验 K5 基线`
+- native integration：`d56bc7e`
+- Unity managed commit：`974becb`
+- Unity plugin/README commit：`930ff50`
+- Unity integration：`1bc96b0`
+
+### 实施与离散证据
+
+- 生产实现复核通过，无需修改 solver/kernel：CPU 在 integration 后按 stable ID
+  升序分类；CUDA 每 thread 只写自己的 `activeFlags[id]`；分类位于 solver
+  iterations 外且每 substep 恰好一次，无 float atomic、compaction 或 ID 重排。
+- 判据保持平方比较：压缩侧永不断裂，`currentLengthSquared ==
+  breakLengthSquared` 时断裂；supporting cloth ID 断裂后，同 substep 后续 bend
+  layer 跳过。
+- CPU/CUDA determinism hash 显式加入每条约束的 first-broken-substep vector
+  （未断裂使用 `UINT64_MAX`）与每帧累计 broken-ID set；不再只由 active flags
+  间接推导。
+- literal trace：ID 0 / substep 1 首断；共享端点的 ID 1 / substep 2 后断；
+  frame 1 集合 `{0}`，frame 2～60 集合 `{0,1}`。每帧升序、重复查询不消费，
+  CPU/CUDA IDs 与 first-broken substeps 均 `EXPECT_EQ`。
+- margin 前置断言保持 `≥1.21×breakSquared` / `≤0.81×breakSquared`；
+  DL-4 容差与固定 workload 未修改。
+
+### 最终门禁
+
+| 配置 | unit | determinism | crosscheck | perf | 结果 |
+|---|---:|---:|---:|---:|---|
+| CPU Debug | 90/90 | 8/8 | n/a | n/a | pass |
+| CPU Release | 89/89 | 8/8 | n/a | n/a | pass |
+| CUDA Debug | 108/108 | 16/16 | 17/17 | 2 pass + 3 Release-only skip | pass |
+| CUDA Release | 107/107 | 16/16 | 17/17 | 5/5 | pass |
+
+- 100k current-integration superset K=5（resident median / p95）：
+  `4.7576/6.4417`、`4.7020/6.2724`、`4.6463/6.2579`、
+  `4.6822/6.3483`、`4.4587/6.0275 ms`。保守 median `4.7576 ms`、
+  paired p95 `6.4417 ms`，通过 `≤8 / <16.667 ms`。
+- broken-ID query K=5：
+  `0.8152 / 0.5534 / 0.5718 / 0.5806 / 0.5532 ms`；保守值
+  `0.8152 ms`。原始记录：
+  `tests/perf/phase1_tearing_review_rtx4070_laptop.json`。
+- Unity 2022.3.54f1 batchmode EditMode：
+  `32/32 passed, 0 failed, 0 skipped, 0 inconclusive, 0 compile errors`；
+  XML：`AdaptorPhysX_Native/out/P1-2-unity/results-review.xml`。
+- packaged native baseline：`d56bc7e1f9ae18aa1c09fc2d0f3babaad0e190e6`；
+  `adaptorphysx.dll` SHA-256：
+  `B03B73DADF50EA9E565141946EEDC1E0355C55F035C0A48A1FAD601CB0A1404B`。
+- P0 legacy 五个既有测试源相对 Phase 1 起点 diff 为 0；未删除文件。
+- P1-2 task delta 不修改 descriptor、ABI symbol 或版本。原始 P1-2 里程碑保持
+  v0.1 / 12 symbols；当前完整集成线因后续 P1-3/P1-4 为 v0.3 / 15 symbols，
+  本次复验对其 diff 仍为 0。
+- 本次不新增/修改 Decision Log。
+
 ## Task
 
 - 状态：`review`（交 Claude Code 统一审核，不置 `done`）

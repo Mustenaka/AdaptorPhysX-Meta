@@ -16,6 +16,10 @@ symbol、不 bump version。本次重点把 determinism/crosscheck trace 显式�
 - CPU/CUDA 首断 substep 与 broken IDs 精确相等；
 - literal notch 为 ID 0 / substep 1，共享端点邻边为 ID 1 / substep 2。
 
+复验实测：native 四配置全部通过；100k current-integration superset 的 K=5
+保守 median `4.7576 ms`、paired p95 `6.4417 ms`；Unity EditMode
+`32/32 passed`。
+
 ## 目标
 
 在不改变 ABI v0.1 布局和符号集合的前提下，实现 cloth distance 的阈值断裂、
