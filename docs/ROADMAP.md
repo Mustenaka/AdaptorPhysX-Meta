@@ -66,11 +66,7 @@
 | DL-6 | 2026-07-24 | **Phase 0 collision scope**:粒子使用全局 radius;粒子—粒子及球/胶囊/平面代理均做 compliance=0 的法向位置投影;不实现 friction、restitution 或 impulse。 | 锁定 P0-7 最小稳定范围,避免把 Phase 1+ 接触材质扩入地基任务。 |
 | DL-7 | 2026-07-24 | **C ABI v0**:对外符号限于 version/create/destroy/addParticles/addDistanceConstraints/setColliderProxies/step/map/unmap;只用 fixed-width POD、不透明句柄与 `ApxResult`,所有入口捕获异常。 | 固定 Phase 0 的最小引擎无关边界;任何后续破坏性 ABI 改动须先更新本决策留痕。 |
 | DL-8 | 2026-07-24 | **P0-L 范围**:仅归档 `TestConstraint.cs` 与其 `.meta`,不删除 RainbowFolders/Temp/StreamingAssets 等其他候选;Unity 验证若因既有场景问题不能全绿,标 `blocked:needs-human-validation`。 | 遵守“不删、`.meta` 同步、先分支归档”与人类裁决边界。 |
-
-> **NOTE(needs-decision) — 候选 DL-9(尚未锁定):** P1-0 当前按 Unity
-> 惯例把 `adaptorphysx.dll` 直接提交到 `Assets/`,并把 CUDA 12.6 shared
-> runtime `cudart64_12.dll` 同目录随附。是否保持二进制入库,以及 cudart
-> 最终采用同目录随附还是独立 redistributable/install pipeline,须由人类裁决。
+| DL-9 | 2026-07-26 | **Unity 插件二进制随附**:P1-0 的 native 产物 `adaptorphysx.dll` 与其 CUDA 依赖 `cudart64_12.dll` 一并**提交进 Unity `Assets/Plugins/AdaptorPhysX/x86_64/`**(cudart 同目录随附);另提供 native→Unity 的**构建+复制脚本**使 DLL 可一键重生成、避免与源码失步。DLL 视为生成物;目标机需 VC++ Redistributable(插件 README 已记)。 | 用户 2026-07-26 裁决:Unity 需插件在 `Assets/` 内即可零设置打开;cudart 为 NVIDIA 可再发行库,同目录随附使插件在无 N 卡机器亦可加载(CPU 后端可用,CUDA 优雅返回 Unsupported)。后续 native 变更后经脚本重建重提交;Phase 4 换零拷贝互操作时再评估是否改 gitignore。 |
 
 ---
 
