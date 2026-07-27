@@ -39,7 +39,8 @@
 
 ### P1-1：布料距离、弯曲与各向异性
 
-- 审核修正 integration：native `8590246`；Unity `2d9af6b`。
+- 审核修正交付：superproject feature `cd97686`；native integration
+  `8590246`；Unity integration `2d9af6b`。
 - native：CPU Debug 90/90 unit、8/8 determinism；CPU Release 89/89、8/8；
   CUDA Debug 108/108、16/16、17/17 crosscheck、2 perf pass + 3
   Release-only skip；CUDA Release 107/107、16/16、17/17、5/5 perf。

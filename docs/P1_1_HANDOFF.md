@@ -12,6 +12,7 @@
 - Unity managed commit：`4aa6a2c`
 - Unity plugin/README commit：`4f681dd`
 - Unity integration：`2d9af6b`
+- superproject feature delivery：`cd97686`
 
 ### 审核发现处理
 
