@@ -68,8 +68,9 @@ segment 只切真实命中的三角形，在三角形内部生成新顶点和新
   `CutMesh()`，并确认 `CutTest.unity` 的 GUID/旧序列化字段不变。
 - perf：固定 251×201 vertices / 100,000 triangles workload；每个独立 Unity
   batchmode 进程 warmup 后测 5 次取 process median，K≥5 进程取最大 median；
-  沿用已落盘绝对门 cut median ≤1500 ms，并新增同一计时窗口 GC allocation
-  ≤8 MiB；如实记录 K5 最保守数字，不修改 native DL-5 workload/baseline。
+  沿用已落盘绝对门 cut median ≤1500 ms；用 Unity `GC.Alloc` recorder 记录同线程
+  分配 block，门为 median ≤5000，同时按结果数组元素布局记录 retained payload，
+  门为 ≤8 MiB。如实记录 K5 最保守数字，不修改 native DL-5 workload/baseline。
 - native：代码无 native 变更，仍完整复跑 CPU/CUDA × Debug/Release 四配置，
   P0 legacy 源文件零差异。
 - Unity：新增测试后 batchmode 必须 0 failed / 0 skipped / 0 compile errors，
