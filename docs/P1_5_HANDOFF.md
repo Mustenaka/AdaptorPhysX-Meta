@@ -9,10 +9,12 @@
   - `0edda9c` `chore(P1-5): 更新子模块实现与性能方法`
 - native commit：
   - `5b32b61` `test(P1-5): 复验渲染精切原生门禁`
+  - integration `fe707cc` `merge(P1-5): 合入渲染精切原生门禁`
 - Unity commit：
   - `68516ef` `feat(P1-5): 联动任意轨迹渲染精切`
   - `29a8fe7` `test(P1-5): 补齐精切数值与遗留回归门禁`
   - `60a5d25` `test(P1-5): 稳定记录精切托管分配`
+  - integration `2efe945` `merge(P1-5): 合入联动任意轨迹渲染精切`
 
 ## What
 
