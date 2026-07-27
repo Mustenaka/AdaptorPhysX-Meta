@@ -43,7 +43,7 @@
 | P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | review | codex | P0-7,P1-1 | `feat/P1-4-sim-cut`：DL-11 显式 maximum + 最低 inactive slot；ABI v0.5 / 21 exports；四配置、K5 perf、Unity 36/36 全绿，待 Claude Code 审核 |
 | P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | review | codex | P1-3,P1-4 | `feat/P1-5-render-cut`：两网格同 query 提交、normal 重建、退化/面积/孤立点/legacy 全绿；100k triangles K5 保守 median 61.2039ms、GC.Alloc 3641 blocks；Unity 42/42；待 CC 审核 |
 | P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | review | codex | P1-4 | `feat/P1-6-interaction`：ray→apxCut、native kinematic pin/drag/release、fixed-tick 记录回放；ABI v0.6 / 22 exports；四配置、K5 perf、Unity 46/46 全绿，待 Claude Code 审核 |
-| P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | doing | codex | P0-7,P1-2 | `feat/P1-7-self-collision`：补齐 active distance-neighbor 排除与断裂后同子步恢复参与；旧 runtime split seam 能力保持回归 |
+| P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | review | codex | P0-7,P1-2 | `feat/P1-7-self-collision`：active cloth-neighbor canonical 排除与 tear/cut 后同子步恢复；CPU/CUDA 四类门禁、100,250-particle K5（3.0749/4.3931ms）及 Unity 48/48 全绿；待 CC 审核 |
 | P1-8 | Unity demo 场景 + 确定性回放 + 性能 | review | codex | P1-5,P1-7 | `PhaseOneDemo.unity` + fixed-tick replay/scene PlayMode 门；100,250 particles step+100k readback K5 保守 median 8.2999ms、p95 9.5147ms；Unity 30/30；待 CC 审核 |
 
 **Phase 1 Exit Criteria:** 实时任意轨迹剪开+撕裂扩展 · 各向异性可见 · 切割渲染正确 · 确定性回放 · CC 审核通过。

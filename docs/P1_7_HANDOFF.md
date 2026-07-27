@@ -1,4 +1,143 @@
-# P1-7 交接：裂口两侧确定性自碰撞
+# P1-7 交接：active cloth 邻边排除与断裂恢复自碰撞
+
+> 本节是 `feat/P1-7-self-collision` 的当前交付；文末附录保留早期
+> `feat/P1-7-seam-self-collision` 历史记录，仅用于溯源，已被本节取代。
+
+## Task
+
+- 状态：`review`（交 Claude Code 审核，不置 `done`）
+- 三仓 feature 分支：`feat/P1-7-self-collision`
+- native feature / integration：`6895db3` / `851d4b7`
+- Unity managed commits：`abbf690`、`1499fd1`、`a2918cb`
+- Unity plugin / integration：`1acae98` / `9b666c6`
+- superproject 计划 commit：`b8846b7`；最终 docs/pointer commit 与 integration
+  merge 见队列报告和本次交付记录。
+
+## What
+
+- 新增 core-only `SelfCollisionFilter`，按
+  `(canonicalParticlePair, stableClothConstraintId)` 固定排序。
+- CPU solve/diagnostics 与 CUDA solve/contact count/contact write 共用相同过滤语义：
+  同一 pair 只要存在一条 active cloth edge 就排除；所有对应 flags 变为 `0` 后，
+  从同一 substep 后续 collision layer 恢复参与。
+- P1-2 tear 直接复用既有 device `activeFlags`；P1-4 cut 改写 endpoints 时在
+  topology boundary 确定性重建 filter，使用既有固定容量 buffer，无运行时重分配。
+- parallel cloth edges、cut 后 endpoint 变化、stable contact IDs 与 fixed particle
+  bit-exact 均已覆盖。
+- P0 legacy `DistanceConstraint` collision 语义保持冻结；四体 bend stencil 不被扩张为
+  六条排除边。
+- 继续遵守 DL-6：仅 `compliance=0` 法向投影，不加入 friction/restitution。
+
+## Files
+
+- core：`src/core/collision/self_collision_filter.{h,cpp}`、
+  `collision_solver.cpp`、`collision_diagnostics.cpp`、`world.h`
+- topology：`src/core/constraints/cloth_constraint.cpp`、
+  `src/core/cutting/cut_query.cpp`
+- CUDA：`src/compute/collision_kernel_args.h`、
+  `src/compute/cuda/cuda_backend.cu`、
+  `src/compute/cuda/cuda_distance_pipeline.cpp`
+- native tests：`tests/unit/seam_self_collision_test.cpp`、
+  `tests/determinism/{seam_self_collision_determinism_test.cpp,cuda_seam_self_collision_determinism_test.cpp}`、
+  `tests/crosscheck/seam_self_collision_cpu_cuda_test.cpp`
+- Unity：`Assets/Plugins/AdaptorPhysX/Tests/EditMode/NativeWorldEditModeTests.cs`
+- plugin：`Assets/Plugins/AdaptorPhysX/README.md`、
+  `Assets/Plugins/AdaptorPhysX/x86_64/adaptorphysx.dll`
+
+## Tests
+
+### native 四配置
+
+| 配置 | unit | determinism | crosscheck | perf | 结果 |
+|---|---:|---:|---:|---:|---|
+| CPU Debug | 104/104 | 10/10 | n/a | n/a | pass |
+| CPU Release | 103/103 | 10/10 | n/a | n/a | pass |
+| CUDA Debug | 123/123 | 20/20 | 20/20 | 2 pass + 4 Release-only skip | gate pass |
+| CUDA Release | 122/122 | 20/20 | 20/20 | 6/6 | pass |
+
+- unit：active 邻边排除、全 broken 后恢复、parallel edge、密集重叠 finite/fixed
+  bit-exact、P1-4 cut endpoint filter rebuild 与 runtime split seam 全绿。
+- determinism：CPU/CUDA 的 active→broken 场景各独立运行两次 60 帧；完整 particle
+  state、active flags、contact IDs/counts 的逐帧 hash 逐位相等。
+- crosscheck：broken flags、contact pair IDs/counts、cut endpoint rebuild 集合
+  `EXPECT_EQ`；位置继续使用 DL-4 step 1=`1e-5`、≤60 frames=`1e-4`。
+- P0 legacy：指定三个 P0 测试源和两个既有 C ABI determinism/crosscheck fixtures
+  相对 `phase/P1-integration` 起点的 `git diff --exit-code` 为 0；未改 ABI/export 源。
+
+### perf
+
+- 固定 workload：100,000 initial particles、250 stable splits、100,250 active
+  particles、500 cloth constraints、collision radius `0.01`、fixed dt `1/120 s`、
+  每帧 2 substeps、每 substep 1 iteration、120 warm-up + 600 samples。
+- CUDA Release `step + sync`，K=5 独立进程：
+
+| window | median ms | p95 ms | cut event ms |
+|---:|---:|---:|---:|
+| 1 | 3.0644 | 4.0313 | 8.6507 |
+| 2 | 3.0749 | 4.2163 | 8.3815 |
+| 3 | 3.0307 | 4.3931 | 8.2553 |
+| 4 | 3.0554 | 4.2217 | 8.0490 |
+| 5 | 3.0565 | 4.0756 | 7.9278 |
+
+- 保守结果：最大 median `3.0749 ms`、最大 p95 `4.3931 ms`，通过
+  `16.667/33.334 ms`；最大 cut event `8.6507 ms`，且
+  `cut_device_reallocation=false`。未触发 `blocked:perf`，未创建 P1-9。
+- 环境：NVIDIA GeForce RTX 4070 Laptop GPU（driver 596.49，8188 MiB）、
+  Intel Core i9-13900HX、MSVC 19.44.35226 / toolset 14.44.35207、
+  CUDA 12.6.20、CMake 3.30.2。
+
+### Unity
+
+- Unity 2022.3.54f1 batchmode EditMode：
+  `48/48 passed, 0 failed, 0 skipped, 0 inconclusive, 0 compile errors`。
+- XML：`AdaptorPhysX_Native/out/P1-7-unity/results-final-k1.xml`。
+- 新增 CPU/CUDA 数值 case 精确验证 active cloth 邻边位置不被碰撞移动、预测应变
+  精确命中阈值后 broken IDs 为 `{0}`，并恢复法向分离。
+- 首轮 46/48 揭示非法 `breakThreshold == 1`；fixture 改为合法的
+  `breakThreshold=2`，以 rest length 让断裂组精确命中预测应变 2。第二轮仍为
+  46/48，仅发现 `0.1F*0.1F` 与十进制 literal 的表示差异；最终改为逐坐标 bit-exact
+  no-move 断言。没有放宽离散契约、DL-4 容差或 workload。
+
+## ABI
+
+- 无 C ABI 变更；保持 v0.6 / 22-symbol 精确集合与全部既有 POD layout。
+- native source baseline：
+  `6895db3a06c517cbee8d460421f7a31837845ab1`。
+- `adaptorphysx.dll` SHA-256：
+  `C786758E9656E3714C2B799195F0A2308860EB407DB3679F501A8DC787D6F215`。
+- `cudart64_12.dll` SHA-256 未变：
+  `3DF50CF48718712F17B8C77AD72C45A1F43FF94781E302A4BE7F1D7A9B66C746`。
+- 两个 Unity DLL `.meta` 未变。
+
+## Acceptance
+
+- [x] 复用 P0-7 stable spatial hash 与 Jacobi 每粒子唯一写者路径。
+- [x] active cloth 直接邻边确定性排除；parallel edge 任一 active 即继续排除。
+- [x] P1-2 tear / P1-4 cut 后恢复参与，并与既有 substep/topology commit 时序共用。
+- [x] 裂口 source/split 继续碰撞分离，60 帧 finite/bit deterministic。
+- [x] contact pair IDs/counts 与 flags 在 CPU/CUDA 精确一致，位置遵守 DL-4。
+- [x] unit / determinism / crosscheck / perf 四类与 Unity EditMode 全绿。
+- [x] 100k 级 K5 绝对性能门通过，无 runtime device realloc。
+- [x] P0 frozen sources、legacy C ABI fixtures 与 ABI/export 集合零差异。
+- [x] native commit/clean → managed commit/clean → plugin sync → Unity →
+  DLL/README 独立提交；未删除文件、移动资产、改变 GUID 或触碰 P0-L。
+
+## Open questions
+
+- 无阻塞项。DL-6 下可保证法向不穿透与受 bend/外力驱动的稳定折叠；若产品要求
+  接触后的切向抓附或更强“卷曲手感”，需要人类另行裁决 friction/contact material，
+  本任务未自行加入。
+
+## Decision Log
+
+- 新增 `DL-19`：active cloth-neighbor canonical records、parallel edge 语义、
+  tear/cut 后同一 collision layer 恢复、P0 legacy distance 冻结边界及
+  CPU/CUDA 共用查询。
+- 未修改 D1–D10 或 DL-1～DL-18。
+
+---
+
+## 附录：已被当前交付取代的早期 seam-only 记录
 
 ## Task
 

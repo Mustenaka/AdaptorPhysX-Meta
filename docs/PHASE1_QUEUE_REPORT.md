@@ -18,6 +18,7 @@
   K5 各 42/42。
   P1-6 补齐 native kinematic target、ray picking 与 interaction replay 后为
   K5 各 46/46。
+  P1-7 补齐 active cloth 邻边排除与断裂恢复后为 48/48。
   所有正式结果均为 0 failed、0 skipped、0 inconclusive、0 compile errors。
 - 所有绝对性能门均通过；没有任务标记 `blocked:perf`，因此未追加 P1-9。
 - C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 先升至 v0.2、
@@ -25,8 +26,8 @@
   不改 ABI；本次 P1-4 DL-11 补齐再以纯 additive 方式升至 v0.5 / 21
   symbols，P1-6 native 抓取再升至 v0.6 / 22 symbols。已冻结 v0.0 九个
   symbols、既有 POD 布局以及 16-byte `ApxDistanceConstraintDesc` 均保持不变。
-- 新增 DL-10～DL-18；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
-  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-18。
+- 新增 DL-10～DL-19；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
+  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-19。
 - 未删除、移动文件或改变既有 Unity GUID；新增 Unity 资产均带 `.meta`。
 - P0-L 保持 `blocked:needs-human-validation`，未触碰其 Unity 场景人工验证。
 
@@ -43,7 +44,7 @@
 | P1-4 | review | `feat/P1-4-sim-cut` | `9a353f3` | `bf0d6d8` | `088f4d7` / `eb55a35` |
 | P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
 | P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `c3f2327` | `00011aa` / `e89e244` |
-| P1-7 | review | `feat/P1-7-seam-self-collision` | `63cd295` | `755d2fe` | `33d6c26` |
+| P1-7 | review | `feat/P1-7-self-collision` | `851d4b7` | `9b666c6` | 当前交付 merge 见 §4 |
 | P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
 
 ### P1-1：布料距离、弯曲与各向异性
@@ -199,15 +200,26 @@
 
 ### P1-7：裂口两侧确定性自碰撞
 
-- native：CPU Debug 88/88 unit、8/8 determinism；CPU Release 87/87、8/8；
-  CUDA Debug 106/106、16/16、16/16 crosscheck、2 perf pass + 3
-  Release-only skip；CUDA Release 105/105、16/16、16/16、5/5 perf。
-- Unity：25/25；XML `AdaptorPhysX_Native/out/P1-7-unity/results.xml`。
-- perf：100,250 active particles，K5 保守最大 median `3.1066 ms`、
-  最大 p95 `5.0950 ms`；通过 16.667/33.334 ms 门。
-- ABI / DL：保持 v0.3 / 15 symbols；plugin SHA-256
-  `3FA35B658E4632E093CFFFCC7157C6CAAA738DDB2F0A984951D670E2E7ECBD3B`；
-  新增 DL-15。
+- 当前交付：native feature `6895db3` / integration `851d4b7`；
+  Unity plugin `1acae98` / integration `9b666c6`；三仓 feature 均为
+  `feat/P1-7-self-collision`。
+- 实现：active cloth endpoints 用 canonical
+  `(minParticleId,maxParticleId,stableConstraintId)` records 排除；parallel
+  edge 任一 active 即排除，P1-2 tear 或 P1-4 cut 后全部 flags 为 `0` 时从同一
+  substep 后续 collision layer 恢复；cut endpoint 在 topology boundary 重建。
+  P0 legacy `DistanceConstraint` collision 语义保持冻结。
+- native：CPU Debug 104/104 unit、10/10 determinism；CPU Release
+  103/103、10/10；CUDA Debug 123/123、20/20、20/20 crosscheck、
+  2 perf pass + 4 Release-only skip；CUDA Release 122/122、20/20、
+  20/20、6/6 perf。
+- Unity：48/48，0 failed/skipped/inconclusive/compile errors；XML
+  `AdaptorPhysX_Native/out/P1-7-unity/results-final-k1.xml`。
+- perf：100,000 initial + 250 splits = 100,250 active particles，K5
+  保守最大 median `3.0749 ms`、最大 p95 `4.3931 ms`、最大 cut event
+  `8.6507 ms`，五窗均无 cut device reallocation；通过 16.667/33.334 ms 门。
+- ABI / DL：保持 v0.6 / 22 symbols；plugin SHA-256
+  `C786758E9656E3714C2B799195F0A2308860EB407DB3679F501A8DC787D6F215`；
+  保留早期 seam scratch 的 DL-15，新增 cloth 邻边语义 DL-19。
 - blocked：无。
 
 ### P1-8：Unity Phase 1 demo、回放与 100k 性能
@@ -251,6 +263,7 @@
 | DL-16 | P1-8 | replay schema、scene fixed-tick ordering 与 100k Unity `step + render readback` K5 方法学。 |
 | DL-17 | P1-3 | stable closest-triangle auto bind、serialized binding、CSR area-weighted GPU normal、direct NativeArray fallback 与 additive ABI v0.4。 |
 | DL-18 | P1-6 | stable-ID kinematic target、integration/solver 固定重施、release 清零 velocity、CUDA fixed-slot partial upload 与 additive ABI v0.6。 |
+| DL-19 | P1-7 | active cloth-neighbor canonical records、parallel edge 语义、tear/cut 后恢复、P0 legacy distance 冻结边界与 CPU/CUDA 共用查询。 |
 
 完整内容与理由见 `docs/ROADMAP.md`；D1–D10 与 DL-1～DL-10 的既有内容未修改。
 
@@ -298,6 +311,9 @@
   - superproject integration merge：`00011aa2b6d58b91c168efbe4f730b499ea1fdb6`
   - native：`9a896344c88e72a5b842d511e934268cf92e8831`
   - Unity：`c3f23271bc082b49bfb326af4e0e20bb44e2d39f`
+- P1-7 active cloth 邻边补齐后的 submodule 集成点：
+  - native：`851d4b79cdef34e00e6af6a846f533c41fb635ed`
+  - Unity：`9b666c6bcc01ce941aad6038801a54a6d275b70c`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。

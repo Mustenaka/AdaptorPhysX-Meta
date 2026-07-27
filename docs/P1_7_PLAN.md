@@ -8,8 +8,8 @@
 
 在既有 P0-7 deterministic spatial hash 与 Jacobi 每粒子唯一写者路径上完成布料自碰撞：
 
-1. legacy distance constraint 与仍 active 的 cloth distance constraint，其两个端点互相排除，
-   防止结构邻边被粒子半径反复撑开而自锁。
+1. 仍 active 的 cloth distance constraint，其两个端点互相排除，防止布料结构邻边被粒子半径
+   反复撑开而自锁；冻结的 P0 legacy `DistanceConstraint` collision 行为保持 bit-compatible。
 2. P1-2 tear 或 P1-4 cut 将 cloth `activeFlags[id]` 从 `1` 翻为 `0` 后，该 canonical particle
    pair 从同一子步后续 collision layer 起恢复参与；不压缩数组、不重排 ID、不造第二套提交时序。
 3. P1-4 激活的 split particle 继续沿用 DL-15 的 stable-ID fallback normal 与 fixed collision
@@ -19,12 +19,10 @@
 
 ## 实现方案
 
-1. 新增 core-only self-collision filter：
-   - 对 legacy distance endpoints 生成去重、升序的 canonical 64-bit pair keys；
-   - 对 cloth distance endpoints 生成按 `(pairKey, stableConstraintId)` 升序的 records；
-   - 查询先检查 permanent legacy key，再扫描相同 cloth key 的连续区间；只要任一对应
-     `activeFlags[id] == 1` 就排除。
-2. `World` 在 building 阶段新增 constraint 后确定性重建过滤索引；P1-4 cut 改写 endpoint
+1. 新增 core-only self-collision filter：对 cloth distance endpoints 生成按
+   `(canonicalPairKey, stableConstraintId)` 升序的 records；查询扫描相同 key 的连续区间，
+   只要任一对应 `activeFlags[id] == 1` 就排除。
+2. `World` 在 building 阶段新增 cloth constraint 后确定性重建过滤索引；P1-4 cut 改写 endpoint
    后在 topology commit 中一并重建。CPU collision solve 与 diagnostics 共用同一查询，
    避免求解/观测语义分叉。
 3. CUDA pipeline 创建时上传相同 canonical key/constraint-ID buffers。tear classification
@@ -33,13 +31,15 @@
    constraint-count 容量内重建并上传 cloth records。
 4. kernel 仍保持一线程唯一写一个 particle、stable spatial-hash 遍历和固定累加顺序；
    filter 只跳过 pair，不增加浮点 atomic、fast-math、随机数或 wall-clock 状态。
-5. 新增 DL-19，锁定“直接相连”仅指二体 distance/cloth distance endpoints；四体 bend stencil
-   不额外扩张为全连接排除，bend 的 supporting cloth edge 由对应 active cloth constraint 管理。
+5. 新增 DL-19，锁定“直接相连”在本布料模块中指二体 cloth distance endpoints；P0 legacy
+   distance 路径保持冻结语义。四体 bend stencil 不额外扩张为全连接排除，bend 的 supporting
+   cloth edge 由对应 active cloth constraint 管理。
 
 ## 测试
 
 - unit：
-  - overlapping legacy/active cloth 直接邻边不进入 contact diagnostics；
+  - overlapping active cloth 直接邻边不进入 contact diagnostics；
+  - legacy `DistanceConstraint` 继续产生冻结的 P0 collision 结果；
   - cloth threshold 使用显式 margin，`classifyClothTearsCpu` 后 active flag 精确变 `0`，
     同 pair 精确恢复为 contact；
   - parallel cloth constraints 中任一 active 时仍排除，全部 broken 才恢复；
