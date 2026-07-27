@@ -16,15 +16,17 @@
   36/36。
   P1-5 补齐 native/render 同 query 提交、normal 重建及遗留数值回归后为
   K5 各 42/42。
+  P1-6 补齐 native kinematic target、ray picking 与 interaction replay 后为
+  K5 各 46/46。
   所有正式结果均为 0 failed、0 skipped、0 inconclusive、0 compile errors。
 - 所有绝对性能门均通过；没有任务标记 `blocked:perf`，因此未追加 P1-9。
 - C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 先升至 v0.2、
-  P1-4 升至 v0.3，本次 P1-3 补齐范围再升至 v0.4；P1-2/P1-5～P1-8
+  P1-4 升至 v0.3，本次 P1-3 补齐范围再升至 v0.4；P1-2/P1-5/P1-7/P1-8
   不改 ABI；本次 P1-4 DL-11 补齐再以纯 additive 方式升至 v0.5 / 21
-  symbols。已冻结 v0.0 九个
+  symbols，P1-6 native 抓取再升至 v0.6 / 22 symbols。已冻结 v0.0 九个
   symbols、既有 POD 布局以及 16-byte `ApxDistanceConstraintDesc` 均保持不变。
-- 新增 DL-10～DL-17；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
-  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-17。
+- 新增 DL-10～DL-18；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
+  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-18。
 - 未删除、移动文件或改变既有 Unity GUID；新增 Unity 资产均带 `.meta`。
 - P0-L 保持 `blocked:needs-human-validation`，未触碰其 Unity 场景人工验证。
 
@@ -40,7 +42,7 @@
 | P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | `0c6f1b1` / `8e13216` |
 | P1-4 | review | `feat/P1-4-sim-cut` | `9a353f3` | `bf0d6d8` | `088f4d7` / `eb55a35` |
 | P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
-| P1-6 | review | `feat/P1-6-blade-input-grab` | `5b3646b` | `2cf9179` | `41f93e2` / `7cba7ed` |
+| P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `e67bcad` | 待本轮 merge / `fbbdf57` |
 | P1-7 | review | `feat/P1-7-seam-self-collision` | `63cd295` | `755d2fe` | `33d6c26` |
 | P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
 
@@ -165,15 +167,33 @@
   复用已锁定 DL-13，未新增或修改 DL。
 - blocked：无。
 
-### P1-6：fixed-tick 刀刃输入与稳定抓取
+### P1-6：ray 轨迹、native kinematic 抓取与 interaction replay
 
-- native：源码相对 P1-5 无变更；四配置复验与 P1-4 相同并全部通过。
-- Unity：K5 每窗均 23/23；正式 XML
-  `AdaptorPhysX_Native/out/P1-6-unity/results.xml`。
-- perf：每进程固定 100,000 samples，K5 保守 median `31.0642 ms`；
-  通过 median ≤ 250 ms。
-- ABI / DL：保持 v0.3 / 15 symbols，plugin DLL 未重建；新增 DL-14。
-- blocked：无。
+- 当前交付：native integration `9a89634`、Unity integration `e67bcad`、
+  superproject feature pointer `fbbdf57`；三仓分支均为
+  `feat/P1-6-interaction`。
+- native：CPU Debug 99/99 unit、9/9 determinism；CPU Release 98/98、9/9；
+  CUDA Debug 118/118、18/18 determinism、18/18 crosscheck、2 perf pass +
+  4 Release-only skip；CUDA Release 117/117、18/18、18/18、6/6 perf。
+- Unity：K5 每窗均 `46/46 passed, 0 failed, 0 skipped, 0 compile errors`；
+  XML 为 `AdaptorPhysX_Native/out/P1-6-unity/results-final-k1.xml` 至
+  `results-final-k5.xml`。
+- 实现：camera/caller ray picking→stable fixed-tick trajectory→`apxCut`；
+  `ApxParticlePickTarget` 映射 stable particle ID；native target 在 integration
+  后与每轮 solver 后重施，release 清零 velocity；CUDA 固定 slot partial upload，
+  无完整 readback 或 runtime realloc。interaction timeline deep clone、content
+  hash、contiguous ID/non-decreasing tick validation 与拒绝漏帧 cursor 已落地。
+- native 100k target perf K5 保守 median `0.1276 ms`、p95 `0.2714 ms`，
+  通过 `16.667/33.334 ms` 门。Unity 100k input K5 保守 median
+  `27.2719 ms`，通过 `250 ms` 门；既有 100k demo 热路径保守 median
+  `7.8196 ms`、p95 `13.0128 ms`，steady-state managed allocation `0 B`。
+- ABI / DL：v0.5→v0.6；新增 20-byte `ApxKinematicTarget` 与
+  `apxSetKinematicTargets`，exact exports 21→22；保留 DL-14，新增 DL-18。
+  plugin native baseline `ffa7523`，SHA-256
+  `8E945EFB477E42B685854775B75B4FEDE80C1D274323A17E269B59873BA1509F`。
+- P0 frozen 五个 fixture 相对 P1-5 baseline `fe707cc` 的
+  `git diff --exit-code` 为 0；未修改 `ApexDrag` / `ApexPin`，无文件删除。
+- blocked：无；未创建 P1-9。
 
 ### P1-7：裂口两侧确定性自碰撞
 
@@ -228,6 +248,7 @@
 | DL-15 | P1-7 | runtime split collision scratch 强提交、canonical seam contact 与 CPU/CUDA 固定求解顺序。 |
 | DL-16 | P1-8 | replay schema、scene fixed-tick ordering 与 100k Unity `step + render readback` K5 方法学。 |
 | DL-17 | P1-3 | stable closest-triangle auto bind、serialized binding、CSR area-weighted GPU normal、direct NativeArray fallback 与 additive ABI v0.4。 |
+| DL-18 | P1-6 | stable-ID kinematic target、integration/solver 固定重施、release 清零 velocity、CUDA fixed-slot partial upload 与 additive ABI v0.6。 |
 
 完整内容与理由见 `docs/ROADMAP.md`；D1–D10 与 DL-1～DL-10 的既有内容未修改。
 
@@ -270,6 +291,11 @@
   - superproject integration merge：`0f8295288beeb8aa9dab9b9a7fb26582aee844f7`
   - native：`fe707cc2f7a80736c4a4b6a679afd5493636e593`
   - Unity：`2efe94567c8dc59791bcd11d671578249790daa6`
+- P1-6 native 抓取补齐后的当前集成点：
+  - superproject feature pointer：`fbbdf5790502cad79cb921498c8d98dc09115d08`
+  - superproject integration merge：待本轮 merge 后回填
+  - native：`9a896344c88e72a5b842d511e934268cf92e8831`
+  - Unity：`e67bcad0ddb0e13473a02a2ff7e0ce3c53cd5f00`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。
