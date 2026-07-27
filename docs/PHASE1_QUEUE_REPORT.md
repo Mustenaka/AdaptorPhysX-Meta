@@ -32,7 +32,7 @@
 |---|---|---|---|---|---|
 | P1-1 | review | `feat/P1-1-cloth-anisotropy` | `4fc4530` | `08b1040` | `eb467f4` / `721f485` |
 | P1-2 | review | `feat/P1-2-tearing` | `c8308df` | `a1ac220` | `ff87d2a` / `290b6c4` |
-| P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | 待本次根合入记录 |
+| P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | `0c6f1b1` / `8e13216` |
 | P1-4 | review | `feat/P1-4-cut-query` | `10cb958` | `7fcfb8e` | `af38bc9` / `df69875` |
 | P1-5 | review | `feat/P1-5-render-mesh-cut` | `de7f0ba` | `9c221e1` | `c17ed16` / `a52aaee` |
 | P1-6 | review | `feat/P1-6-blade-input-grab` | `5b3646b` | `2cf9179` | `41f93e2` / `7cba7ed` |
@@ -216,6 +216,8 @@
   - native：`d56bc7e1f9ae18aa1c09fc2d0f3babaad0e190e6`
   - Unity：`1bc96b0d735bd40a42025e90561010ee51cb8d4d`
 - P1-3 补齐交付后的当前 submodule 集成点：
+  - superproject feature：`8e13216cf5985ba8fdc083200fb462c06cbdeea5`
+  - superproject integration merge：`0c6f1b1b795c37218d775bbbd2ac1e0c54de72bb`
   - native：`6492f4d5c263dc8616089887446d75ad4dd649a4`
   - Unity：`4c663aa585dba55a0bee7d860612957501517112`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
