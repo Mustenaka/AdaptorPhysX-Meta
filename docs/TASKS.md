@@ -4,7 +4,7 @@
 > `status`: `todo → doing → review → done`(或 `blocked`)。任务号 `P{阶段}-{序号}`。
 > Codex 认领置 `doing`+owner;交审置 `review`;Claude Code 通过置 `done`。
 
-**当前阶段:** Phase 1(P1-0/P1-0a done;P1-1/P1-2/P1-3/P1-4/P1-5 review;P1-6 doing;P0-L 人工验证待定) · **最后更新:** 2026-07-27
+**当前阶段:** Phase 1(P1-0/P1-0a done;P1-1/P1-2/P1-3/P1-4/P1-5/P1-6 review;P0-L 人工验证待定) · **最后更新:** 2026-07-27
 
 > P0-0〜P0-10 已 CC 审核 **APPROVE** 并 `done`;CC 于 2026-07-26 独立复跑四配置门禁(cpu/cuda × Debug/Release)全绿、min_c_host CPU/CUDA 实机通过。仅剩 `P0-L` 待人工 Unity 场景验证。
 
@@ -42,7 +42,7 @@
 | P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | review | codex | P1-0 | CPU/CUDA stable-ID 三点重心映射与 ABI v0.2；K5 保守 median 4.5977ms/p95 6.2712ms；Unity 12/12；待 CC 审核 |
 | P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | review | codex | P0-7,P1-1 | CPU/CUDA stable-ID 断键、单向 active flag、运行时粒子分裂与确定性 schedule rebuild；ABI v0.3；K5 保守 median 5.2034ms/p95 7.6805ms；Unity 14/14；待 CC 审核 |
 | P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | review | codex | P1-3,P1-4 | finite-segment stable clipping、三角形内部 seam pair、normal/UV 插值与 60 段 hash 全绿；100k triangles K5 保守 median 33.1249ms；Unity 19/19；待 CC 审核 |
-| P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | doing | codex | P1-4 | 交互实时响应 |
+| P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | review | codex | P1-4 | fixed-tick stable FIFO 刀刃轨迹与 Drag/Pin grab lifecycle；100k samples K5 保守 median 31.0642ms；Unity 23/23；待 CC 审核 |
 | P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | todo | — | P0-7,P1-2 | 稳定实时 |
 | P1-8 | Unity demo 场景 + 确定性回放 + 性能 | todo | — | P1-5,P1-7 | 复用 `CutTest`/`ClothSim`;60+FPS 十万级 |
 
