@@ -36,7 +36,7 @@
 | ID | 标题 | status | owner | 依赖 | 验收要点 |
 |---|---|---|---|---|---|
 | P1-0 | Unity native plugin 打包 + C# `NativeMethods`/SafeHandle 绑定 | done | codex | P0-8 | Windows x64 CPU/CUDA EditMode 6/6;回读兜底已实现;CC APPROVE(2026-07-26 逐项实机核对)。DL-9 已锁定(DLL+cudart 入库) |
-| P1-0a | native→Unity 构建+复制脚本(DL-9)+ 标注 DLL 为生成物 | todo | — | P1-0 | 一键从 `AdaptorPhysX_Native` 构建 Release CUDA DLL 并复制 `adaptorphysx.dll`+`cudart64_12.dll` 至插件目录;README 标注生成物与 VC++ 前置;脚本产物与已入库 DLL 一致 |
+| P1-0a | native→Unity 构建+复制脚本(DL-9)+ 标注 DLL 为生成物 | doing | codex | P1-0 | 一键从 `AdaptorPhysX_Native` 构建 Release CUDA DLL 并复制 `adaptorphysx.dll`+`cudart64_12.dll` 至插件目录;README 标注生成物与 VC++ 前置;脚本产物与已入库 DLL 一致 |
 | P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | todo | — | P0-4 | 各向异性可见可调;对拍 |
 | P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | todo | — | P1-1 | 拉力下从局部裂口扩展 |
 | P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | todo | — | P1-0 | 渲染跟随仿真形变;无穿帮 |
