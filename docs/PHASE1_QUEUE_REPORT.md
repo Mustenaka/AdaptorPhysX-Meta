@@ -42,7 +42,7 @@
 | P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | `0c6f1b1` / `8e13216` |
 | P1-4 | review | `feat/P1-4-sim-cut` | `9a353f3` | `bf0d6d8` | `088f4d7` / `eb55a35` |
 | P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
-| P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `e67bcad` | 待本轮 merge / `fbbdf57` |
+| P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `e67bcad` | `e29b141` / `fbbdf57` |
 | P1-7 | review | `feat/P1-7-seam-self-collision` | `63cd295` | `755d2fe` | `33d6c26` |
 | P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
 
@@ -293,7 +293,7 @@
   - Unity：`2efe94567c8dc59791bcd11d671578249790daa6`
 - P1-6 native 抓取补齐后的当前集成点：
   - superproject feature pointer：`fbbdf5790502cad79cb921498c8d98dc09115d08`
-  - superproject integration merge：待本轮 merge 后回填
+  - superproject integration merge：`e29b141138d8ecdf54fdc92e3b9799362ab0efc3`
   - native：`9a896344c88e72a5b842d511e934268cf92e8831`
   - Unity：`e67bcad0ddb0e13473a02a2ff7e0ce3c53cd5f00`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
