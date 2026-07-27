@@ -1,0 +1,195 @@
+# AdaptorPhysX Phase 1 自动化队列报告
+
+> 队列：P1-1 → P1-8  
+> 执行者：Codex  
+> 执行日期：2026-07-27  
+> 交付状态：八个任务均为 `review`，等待 Claude Code 统一审核；未自行置 `done`，未进入 Phase 2。
+
+## 1. 队列结论
+
+- P1-1～P1-8 全部按依赖顺序执行并合入三个仓库的 `phase/P1-integration`。
+- native `cpu/cuda × Debug/Release` 四配置在每个任务上均通过。
+- Unity 2022.3.54f1 batchmode EditMode 最终由 P1-1 的 8/8 增长至
+  P1-8 的 K5 各 30/30；所有正式结果均为 0 failed、0 skipped、
+  0 inconclusive、0 compile errors。
+- 所有绝对性能门均通过；没有任务标记 `blocked:perf`，因此未追加 P1-9。
+- C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 升至 v0.2、
+  P1-4 升至 v0.3；P1-2/P1-5～P1-8 不改 ABI。已冻结 v0.0 九个
+  symbols、既有 POD 布局以及 16-byte `ApxDistanceConstraintDesc` 均保持不变。
+- 新增 DL-10～DL-16；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
+  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-16。
+- 未删除、移动文件或改变既有 Unity GUID；新增 Unity 资产均带 `.meta`。
+- P0-L 保持 `blocked:needs-human-validation`，未触碰其 Unity 场景人工验证。
+
+## 2. 逐任务交付
+
+三个仓库的任务分支名称一致，均为表中 `feature`；任务交付已合入各仓
+`phase/P1-integration`。commit 使用短 SHA，完整对象可由 Git 解析。
+
+| Task | status | feature | native integration | Unity integration | superproject integration / pointer |
+|---|---|---|---|---|---|
+| P1-1 | review | `feat/P1-1-cloth-anisotropy` | `4fc4530` | `08b1040` | `eb467f4` / `721f485` |
+| P1-2 | review | `feat/P1-2-tearing` | `c8308df` | `a1ac220` | `ff87d2a` / `290b6c4` |
+| P1-3 | review | `feat/P1-3-dual-grid-mapping` | `11bb0cc` | `c114bfb` | `d707b04` / `aa3c117` |
+| P1-4 | review | `feat/P1-4-cut-query` | `10cb958` | `7fcfb8e` | `af38bc9` / `df69875` |
+| P1-5 | review | `feat/P1-5-render-mesh-cut` | `de7f0ba` | `9c221e1` | `c17ed16` / `a52aaee` |
+| P1-6 | review | `feat/P1-6-blade-input-grab` | `5b3646b` | `2cf9179` | `41f93e2` / `7cba7ed` |
+| P1-7 | review | `feat/P1-7-seam-self-collision` | `63cd295` | `755d2fe` | `33d6c26` |
+| P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
+
+### P1-1：布料距离、弯曲与各向异性
+
+- native：CPU Debug 71/71 unit、4/4 determinism；CPU Release 70/70、4/4；
+  CUDA Debug 86/86、8/8、12/12 crosscheck、2 perf pass + 2 Release-only skip；
+  CUDA Release 85/85、8/8、12/12、4/4 perf。
+- Unity：8/8；XML `AdaptorPhysX_Native/out/P1-1-unity/results.xml`。
+- perf：100k-particle K5 保守 median `5.0415 ms`、paired p95 `6.5881 ms`；
+  通过 median ≤ 8 ms、p95 < 16.667 ms。
+- ABI / DL：v0.0 → v0.1，新增 additive cloth/bend POD 与 3 个 exports；
+  新增 DL-10。
+- blocked：无。
+
+### P1-2：确定性撕裂与邻域应力传播
+
+- native：CPU Debug 76/76 unit、5/5 determinism；CPU Release 75/75、5/5；
+  CUDA Debug 92/92、10/10、13/13 crosscheck、2 perf pass + 2 Release-only skip；
+  CUDA Release 91/91、10/10、13/13、4/4 perf。
+- Unity：10/10；XML `AdaptorPhysX_Native/out/P1-2-unity/results.xml`。
+- perf：K5 保守 median `4.5829 ms`、paired p95 `6.0099 ms`；
+  通过 median ≤ 8 ms、p95 < 16.667 ms。
+- ABI / DL：保持 v0.1；无新增 DL。
+- blocked：无。
+
+### P1-3：确定性双网格映射
+
+- native：CPU Debug 80/80 unit、6/6 determinism；CPU Release 79/79、6/6；
+  CUDA Debug 97/97、12/12、14/14 crosscheck、2 perf pass + 2 Release-only skip；
+  CUDA Release 96/96、12/12、14/14、4/4 perf。
+- Unity：12/12；XML `AdaptorPhysX_Native/out/P1-3-unity/results.xml`。
+- perf：K5 保守 median `4.5977 ms`、paired p95 `6.2712 ms`；
+  通过 median ≤ 8 ms、p95 < 16.667 ms。
+- ABI / DL：v0.1 → v0.2，新增 additive render-binding POD 与 2 个 exports；
+  新增 DL-12。
+- blocked：无。
+
+### P1-4：确定性断键切割与运行时粒子分裂
+
+- native：CPU Debug 85/85 unit、7/7 determinism；CPU Release 84/84、7/7；
+  CUDA Debug 103/103、14/14、15/15 crosscheck、2 perf pass + 2 Release-only skip；
+  CUDA Release 102/102、14/14、15/15、4/4 perf。
+- Unity：14/14；XML `AdaptorPhysX_Native/out/P1-4-unity/results.xml`。
+- perf：K5 保守 median `5.2034 ms`、paired p95 `7.6805 ms`；
+  同窗一次性 cut event `132.6136 ms`；steady-state 门通过。
+- ABI / DL：v0.2 → v0.3，新增 additive `ApxCutQuery`、`ApxCutResult` 与
+  `apxCut`；新增预分配的 DL-11。
+- blocked：无。
+
+### P1-5：确定性渲染网格任意轨迹精切
+
+- native：源码相对 P1-4 无变更；四配置复验与 P1-4 相同并全部通过。
+- Unity：K5 每窗均 19/19；正式 XML
+  `AdaptorPhysX_Native/out/P1-5-unity/results.xml`。
+- perf：固定 251×201 vertices / 100,000 triangles，K5 保守 managed cut
+  median `33.1249 ms`；通过 median ≤ 1500 ms。
+- ABI / DL：保持 v0.3 / 15 symbols，plugin DLL 未重建；新增 DL-13。
+- blocked：无。
+
+### P1-6：fixed-tick 刀刃输入与稳定抓取
+
+- native：源码相对 P1-5 无变更；四配置复验与 P1-4 相同并全部通过。
+- Unity：K5 每窗均 23/23；正式 XML
+  `AdaptorPhysX_Native/out/P1-6-unity/results.xml`。
+- perf：每进程固定 100,000 samples，K5 保守 median `31.0642 ms`；
+  通过 median ≤ 250 ms。
+- ABI / DL：保持 v0.3 / 15 symbols，plugin DLL 未重建；新增 DL-14。
+- blocked：无。
+
+### P1-7：裂口两侧确定性自碰撞
+
+- native：CPU Debug 88/88 unit、8/8 determinism；CPU Release 87/87、8/8；
+  CUDA Debug 106/106、16/16、16/16 crosscheck、2 perf pass + 3
+  Release-only skip；CUDA Release 105/105、16/16、16/16、5/5 perf。
+- Unity：25/25；XML `AdaptorPhysX_Native/out/P1-7-unity/results.xml`。
+- perf：100,250 active particles，K5 保守最大 median `3.1066 ms`、
+  最大 p95 `5.0950 ms`；通过 16.667/33.334 ms 门。
+- ABI / DL：保持 v0.3 / 15 symbols；plugin SHA-256
+  `3FA35B658E4632E093CFFFCC7157C6CAAA738DDB2F0A984951D670E2E7ECBD3B`；
+  新增 DL-15。
+- blocked：无。
+
+### P1-8：Unity Phase 1 demo、回放与 100k 性能
+
+- native：源码相对 P1-7 无变更；四配置复验与 P1-7 相同并全部通过。
+- Unity：五个独立 batchmode 窗口均 30/30；XML 位于
+  `AdaptorPhysX_Native/out/P1-8-unity/results-k1.xml`～`results-k4.xml`，
+  第五正式窗口为 `results.xml`。
+- workload：100,000 initial particles、250 splits、100,250 active particles、
+  199,350 warp/weft constraints、100,000 render bindings、2 iterations、
+  2 substeps/frame、120 warm-up + 600 samples；计时包含
+  `Step(1/60) + 100k render-position readback`。
+- perf K5：
+
+| window | median ms | p95 ms | cut event ms |
+|---:|---:|---:|---:|
+| 1 | 8.1660 | 9.2410 | 162.4459 |
+| 2 | 8.1973 | 9.2801 | 160.9359 |
+| 3 | 8.2755 | 9.5147 | 155.7852 |
+| 4 | 8.2477 | 9.2821 | 155.1477 |
+| 5 | 8.2999 | 9.3754 | 158.9951 |
+
+- 保守结果：最大 median `8.2999 ms`、最大 p95 `9.5147 ms`，通过
+  16.667/33.334 ms 门；最大一次性 cut event `162.4459 ms`，按 DL-11
+  作为 topology event 单独记录。
+- 环境：NVIDIA GeForce RTX 4070 Laptop GPU（driver 596.49）、
+  Intel Core i9-13900HX、MSVC 19.44.35226、CUDA 12.6、CMake 3.30.2。
+- ABI / DL：保持 v0.3 / 15 symbols，plugin SHA-256 不变；新增 DL-16。
+- blocked：无。
+
+## 3. 新增 Decision Log
+
+| DL | Task | 决策摘要 |
+|---|---|---|
+| DL-10 | P1-1 | cloth distance/bend 公式、constraint family 固定调度、stable coloring 与 additive ABI v0.1。 |
+| DL-11 | P1-4 | topology seal 的唯一 runtime cut 例外；substep boundary 按 stable ID 提交、active flag 单向翻转、确定性 split/schedule rebuild 与 ABI v0.3。 |
+| DL-12 | P1-3 | 三点 stable-ID render binding、固定权重归一化/求值顺序、唯一写者与 additive ABI v0.2。 |
+| DL-13 | P1-5 | finite-segment triangle hit、stable edge cache、双份 seam vertex、固定 normal/UV 插值与 triangulation。 |
+| DL-14 | P1-6 | fixed-tick sampling、accepted-anchor 距离门、bounded stable FIFO、双 consumer 与 grab lifecycle。 |
+| DL-15 | P1-7 | runtime split collision scratch 强提交、canonical seam contact 与 CPU/CUDA 固定求解顺序。 |
+| DL-16 | P1-8 | replay schema、scene fixed-tick ordering 与 100k Unity `step + render readback` K5 方法学。 |
+
+完整内容与理由见 `docs/ROADMAP.md`；D1–D10 与 DL-1～DL-10 的既有内容未修改。
+
+## 4. 不变量与溯源审计
+
+- Phase 1 起点 native commit：`ec1ec951f8f723e316e10ab7f936329d444e1373`。
+- 对以下既有测试源执行
+  `git diff --exit-code ec1ec951..HEAD -- <files>`，结果为 `0`：
+  - `tests/determinism/fixed_step_determinism_test.cpp`
+  - `tests/determinism/cuda_distance_determinism_test.cpp`
+  - `tests/crosscheck/distance_cpu_cuda_test.cpp`
+  - `tests/determinism/c_api_determinism_test.cpp`
+  - `tests/crosscheck/c_api_cpu_cuda_test.cpp`
+- ABI 符号新增时均同步 native `.def`、CMake export verifier、
+  `sync_unity_plugin.ps1` 的 `$expected` 与 Unity reflection 精确集合。
+- 允许的机械更新仅限 ABI version、additive symbol/layout expectations；
+  未放宽 DL-4、确定性契约或固定 workload。
+- P1-8 交付合入后的集成点（队列报告另作后续 docs commit）：
+  - superproject：`ef446595728ae33b514e10c5bc44469460afa8ec`
+  - native：`f48d9c06253444ea0f43738cc4eb06d566eb03e3`
+  - Unity：`6bc926e8c9fec58593b23c897134b7eb01c25081`
+- 三仓均位于 `phase/P1-integration`；native 与 Unity 工作树 clean。
+  superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
+  修改、暂存或提交。
+
+## 5. blocked 与待人类裁决
+
+- 队列任务 blocked：无。
+- 性能 blocked：无；未创建 P1-9。
+- 保留的既有 blocked：P0-L 仍为 `blocked:needs-human-validation`，需要人类按
+  原任务验收 Unity 场景；本队列未执行或改变该验证。
+- Claude Code：统一审核 P1-1～P1-8；通过后才可把各任务从 `review`
+  置为 `done`。
+- 产品级可选裁决：P1-8 一次性 100k topology cut event 最慢
+  `162.4459 ms`，不属于已锁定 steady-state 60+FPS 门；若产品要求切割事件也有
+  硬实时预算，应另立性能任务，不回改本阶段基线。
+- 在 Claude Code 审核与 P0-L 人工裁决前，不宣布 Phase 1 完成，不进入 Phase 2。

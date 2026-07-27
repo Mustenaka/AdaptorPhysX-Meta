@@ -4,7 +4,7 @@
 > `status`: `todo → doing → review → done`(或 `blocked`)。任务号 `P{阶段}-{序号}`。
 > Codex 认领置 `doing`+owner;交审置 `review`;Claude Code 通过置 `done`。
 
-**当前阶段:** Phase 1(P1-0/P1-0a done;P1-1/P1-2/P1-3/P1-4/P1-5/P1-6 review;P0-L 人工验证待定) · **最后更新:** 2026-07-27
+**当前阶段:** Phase 1(P1-0/P1-0a done;P1-1～P1-8 review;P0-L 人工验证待定) · **最后更新:** 2026-07-27
 
 > P0-0〜P0-10 已 CC 审核 **APPROVE** 并 `done`;CC 于 2026-07-26 独立复跑四配置门禁(cpu/cuda × Debug/Release)全绿、min_c_host CPU/CUDA 实机通过。仅剩 `P0-L` 待人工 Unity 场景验证。
 
