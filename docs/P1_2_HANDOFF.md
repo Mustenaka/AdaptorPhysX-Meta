@@ -15,6 +15,7 @@
 - Unity plugin/README commit：`930ff50`
 - Unity integration：`1bc96b0`
 - superproject feature delivery：`47a74c1`
+- superproject integration merge：`a965581`
 
 ### 实施与离散证据
 
