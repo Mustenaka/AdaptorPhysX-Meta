@@ -45,7 +45,7 @@
 | P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
 | P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `c3f2327` | `00011aa` / `e89e244` |
 | P1-7 | review | `feat/P1-7-self-collision` | `851d4b7` | `9b666c6` | `1904a1e` / `57cfbe7` |
-| P1-8 | review | `feat/P1-8-demo-and-gates` | `763cf04` | `529c4ff` | 当前交付 merge 见 §4 |
+| P1-8 | review | `feat/P1-8-demo-and-gates` | `763cf04` | `529c4ff` | `6e0e3f8` / `3bdb6db` |
 
 ### P1-1：布料距离、弯曲与各向异性
 
@@ -333,6 +333,8 @@
   - native：`851d4b79cdef34e00e6af6a846f533c41fb635ed`
   - Unity：`9b666c6bcc01ce941aad6038801a54a6d275b70c`
 - P1-8 demo-and-gates 收官后的 submodule 集成点：
+  - superproject feature：`3bdb6dba9f92995778066c6f1ff45f05f21f2556`
+  - superproject integration merge：`6e0e3f8f239aedb4dd0d93866eb47f1bc5506a14`
   - native：`763cf0483e84ff66450620ff90a36de877019d68`
   - Unity：`529c4ff9c3067f71bffb3948e9254e0d0cc1e3de`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。

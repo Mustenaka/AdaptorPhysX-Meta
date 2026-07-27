@@ -9,8 +9,8 @@
 - 三仓 feature 分支：`feat/P1-8-demo-and-gates`
 - native feature / integration：`7978658` / `763cf04`
 - Unity feature / integration：`e724ccf` / `529c4ff`
-- superproject 计划 commit：`63bf734`；最终 docs/pointer 与 integration commit
-  见队列报告。
+- superproject 计划 / feature / integration：`63bf734` / `3bdb6db` /
+  `6e0e3f8`。
 
 ## What
 
