@@ -12,11 +12,14 @@
 - Unity 2022.3.54f1 batchmode EditMode 由 P1-1 的 8/8 增长至
   P1-8 的 K5 各 30/30；P1-1、P1-2 审核复验后的当前集成线为 32/32。
   P1-3 补齐自动绑定、法线和 direct NativeArray 通路后为 K5 各 34/34。
+  P1-4 按人类 DL-11 补齐显式 maximum、exact details 与无重分配门禁后为
+  36/36。
   所有正式结果均为 0 failed、0 skipped、0 inconclusive、0 compile errors。
 - 所有绝对性能门均通过；没有任务标记 `blocked:perf`，因此未追加 P1-9。
 - C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 先升至 v0.2、
   P1-4 升至 v0.3，本次 P1-3 补齐范围再升至 v0.4；P1-2/P1-5～P1-8
-  不改 ABI。已冻结 v0.0 九个
+  不改 ABI；本次 P1-4 DL-11 补齐再以纯 additive 方式升至 v0.5 / 21
+  symbols。已冻结 v0.0 九个
   symbols、既有 POD 布局以及 16-byte `ApxDistanceConstraintDesc` 均保持不变。
 - 新增 DL-10～DL-17；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
   时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-17。
@@ -33,7 +36,7 @@
 | P1-1 | review | `feat/P1-1-cloth-anisotropy` | `4fc4530` | `08b1040` | `eb467f4` / `721f485` |
 | P1-2 | review | `feat/P1-2-tearing` | `c8308df` | `a1ac220` | `ff87d2a` / `290b6c4` |
 | P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | `0c6f1b1` / `8e13216` |
-| P1-4 | review | `feat/P1-4-cut-query` | `10cb958` | `7fcfb8e` | `af38bc9` / `df69875` |
+| P1-4 | review | `feat/P1-4-sim-cut` | `9a353f3` | `bf0d6d8` | `088f4d7` / `eb55a35` |
 | P1-5 | review | `feat/P1-5-render-mesh-cut` | `de7f0ba` | `9c221e1` | `c17ed16` / `a52aaee` |
 | P1-6 | review | `feat/P1-6-blade-input-grab` | `5b3646b` | `2cf9179` | `41f93e2` / `7cba7ed` |
 | P1-7 | review | `feat/P1-7-seam-self-collision` | `63cd295` | `755d2fe` | `33d6c26` |
@@ -105,14 +108,34 @@
 
 ### P1-4：确定性断键切割与运行时粒子分裂
 
-- native：CPU Debug 85/85 unit、7/7 determinism；CPU Release 84/84、7/7；
-  CUDA Debug 103/103、14/14、15/15 crosscheck、2 perf pass + 2 Release-only skip；
-  CUDA Release 102/102、14/14、15/15、4/4 perf。
-- Unity：14/14；XML `AdaptorPhysX_Native/out/P1-4-unity/results.xml`。
-- perf：K5 保守 median `5.2034 ms`、paired p95 `7.6805 ms`；
-  同窗一次性 cut event `132.6136 ms`；steady-state 门通过。
-- ABI / DL：v0.2 → v0.3，新增 additive `ApxCutQuery`、`ApxCutResult` 与
-  `apxCut`；新增预分配的 DL-11。
+- 当前 DL-11 补齐交付：native integration `9a353f3`、Unity integration
+  `bf0d6d8`、superproject integration `088f4d7`；feature
+  `feat/P1-4-sim-cut`。
+- native：CPU Debug 96/96 unit、8/8 determinism；CPU Release 95/95、8/8；
+  CUDA Debug 114/114、16/16、17/17 crosscheck、2 perf pass + 3
+  Release-only skip；CUDA Release 113/113、16/16、17/17、5/5 perf。
+- 实现：创建期 immutable maximum + 同长度 particle slot mask；split source
+  按 stable ID 升序激活最低 inactive ID，逐位复制 pos/prevPos/vel/invMass；
+  capacity failure strong guarantee；cut 与 P1-2 复用 cloth active flags，
+  activated prefix 在下一 substep 直接进入 P0-7 spatial hash。
+- query：新增 last-event deactivated constraint / affected particle /
+  activated particle 三个升序 exact 集合；count-only、undersized no-write、
+  repeated non-consuming 均已覆盖。
+- native perf：
+  - 100k cloth+bend K5 保守 median `4.2622 ms`、最大 p95 `6.1927 ms`，
+    一次性 no-hit topology event 最慢 `138.3431 ms`；
+  - 100,250 active + collision + 250 splits K5 保守 median `2.3853 ms`、
+    最大 p95 `3.9630 ms`、cut 最慢 `7.4725 ms`；
+  - 五窗 cut 前后 backend live buffer count / allocated bytes 均精确相等。
+- Unity：36/36；XML `AdaptorPhysX_Native/out/P1-4-unity/results.xml`。
+  同窗 100k median `6.4008 ms`、p95 `6.8149 ms`、0 B steady-state
+  managed allocation；cut event `136.2507 ms`。
+- ABI / DL：v0.4 → v0.5，新增 additive
+  `apxCreateWorldWithParticleCapacity`、`apxGetLastCutDetails`，exact exports
+  19 → 21；既有 `apxCreateWorld` reserve-only 行为及全部 POD 不变。
+  DL-11 按人类预裁决更新，未新增其他 DL。
+- plugin：native baseline `b831cc9`，`adaptorphysx.dll` SHA-256
+  `8C491EFD71920FD7761F8620B963FABE4E806ADA2BA482137EC7FBF6603C907B`。
 - blocked：无。
 
 ### P1-5：确定性渲染网格任意轨迹精切
@@ -181,7 +204,7 @@
 | DL | Task | 决策摘要 |
 |---|---|---|
 | DL-10 | P1-1 | cloth distance/bend 公式、constraint family 固定调度、stable coloring 与 additive ABI v0.1。 |
-| DL-11 | P1-4 | topology seal 的唯一 runtime cut 例外；substep boundary 按 stable ID 提交、active flag 单向翻转、确定性 split/schedule rebuild 与 ABI v0.3。 |
+| DL-11 | P1-4 | 人类预裁决的 immutable maximum + inactive→active：最低 slot、四字段 bit-copy、capacity strong guarantee、无 runtime device realloc；substep boundary 与 P1-2 共用 active mask，并以 additive ABI v0.5 暴露创建/详情查询。 |
 | DL-12 | P1-3 | 三点 stable-ID render binding、固定权重归一化/求值顺序、唯一写者与 additive ABI v0.2。 |
 | DL-13 | P1-5 | finite-segment triangle hit、stable edge cache、双份 seam vertex、固定 normal/UV 插值与 triangulation。 |
 | DL-14 | P1-6 | fixed-tick sampling、accepted-anchor 距离门、bounded stable FIFO、双 consumer 与 grab lifecycle。 |
@@ -220,6 +243,11 @@
   - superproject integration merge：`0c6f1b1b795c37218d775bbbd2ac1e0c54de72bb`
   - native：`6492f4d5c263dc8616089887446d75ad4dd649a4`
   - Unity：`4c663aa585dba55a0bee7d860612957501517112`
+- P1-4 DL-11 补齐后的当前集成点：
+  - superproject feature：`eb55a35c3981cb5d0e9d4761cf3074e045ebe2dd`
+  - superproject integration merge：`088f4d7f38c67c53b5b90aabb7fc68145c365646`
+  - native：`9a353f36b954825c144e4cb5be7a259f3e854e51`
+  - Unity：`bf0d6d8b68bd67edcb5e3d359b539cffdc7d27fd`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。
