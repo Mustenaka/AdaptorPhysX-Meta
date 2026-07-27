@@ -77,6 +77,7 @@
 | DL-17 | 2026-07-27 | **P1-3 双网格自动绑定、法线与 ABI v0.4 增量**：一次性 binder 对每个 render vertex 按 simulation triangle stable ID 升序求最近点与重心权重，距离严格变小时才替换，等距保持较小 triangle ID；退化、重复/越界 ID 或非有限输入整批拒绝且不部分提交。render triangles 保存为 stable flattened IDs 与按 triangle ID 升序的 CSR 邻接；每个 fixed substep 在 position skinning 后由 GPU 以 area-weighted face normal 固定顺序归约，每个 render vertex 唯一写者、无浮点 atomic，运行时面退化输出有限零法线。`compute/backend.h` 暴露 GPU resident `RenderOutputBuffers`；Unity 的 Phase 4 前兜底直接回读到 persistent `NativeArray<Vector3>` 并无分配上传 Mesh。C ABI 由 v0.3 增量到 v0.4，仅新增 `apxBindRenderVertices`、`apxGetRenderVertexBindings`、`apxSetRenderTriangles`、`apxGetRenderVertexNormals`，精确导出集为 19，既有 symbols/POD 均不改。 | 原 DL-12 已锁定 caller-provided binding 与 position skinning，但本次 P1-3 验收还要求确定的一次性几何绑定、可序列化数据、形变法线以及 GPU/Unity 完整通路。stable tie-break、CSR 固定归约与唯一写者保证 CPU/CUDA 的离散结果和 60 帧状态可复现；additive v0.4 保留所有已发布 ABI。当前两次 100k position/normal readback 的 K=5 保守中位数为 `0.8831 ms`，保留 `TODO(phase4-zerocopy)` 以便 Phase 4 改为 graphics-buffer interop。 |
 | DL-18 | 2026-07-27 | **P1-6 runtime kinematic target 与 ABI v0.6 增量**：新增 20-byte `ApxKinematicTarget` 与 `apxSetKinematicTargets`，batch 必须按 particle stable ID 严格升序且无重复；active target 在每个 fixed substep 的 integration 后、tear classification 前以及每轮 solver iteration 后由每粒子唯一写者覆盖 position，release 清零 velocity 后恢复普通积分。CUDA 只按 stable particle ID 上传固定容量 target slot，不回读完整粒子状态、不重分配、不修改 invMass/topology；C ABI 从 v0.5 增量到 v0.6，精确导出集 21→22，既有 symbols、POD 与 topology seal 不变。 | `ApexDrag`/`ApexPin` 的 managed 字段复用只能保持旧 CPU 路径手感，不能驱动 native world。固定 slot、唯一写者和 solver 边界重复钉住可抵抗约束投影且不引入浮点 atomic；release 清零速度避免拖拽期间累积的陈旧速度。additive 入口让 mouse/ray/replay 共用同一 native 语义，同时保持冻结 ABI 后向兼容。 |
 | DL-19 | 2026-07-27 | **active cloth-neighbor 自碰撞排除**：P1 布料中“直接相连”定义为仍 active 的二体 cloth distance endpoints。过滤 records 按 canonical `(minParticleId,maxParticleId,stableConstraintId)` 升序；同 pair 任一 cloth flag 为 `1` 即排除，全部变为 `0` 后从同一子步后续 collision layer 起恢复参与。P1-4 改写 endpoint 时在 topology boundary 确定性重建，不压缩/重排 ID。P0 legacy `DistanceConstraint` pair 保持冻结的原碰撞语义与测试结果；四体 bend stencil 不扩张为全连接排除，其 supporting cloth edge 服从对应 active flag。CPU solve/diagnostics 与 CUDA solve/count/write 共用该语义，不新增浮点 atomic，仍遵守 DL-6 的 compliance=0 法向投影且不加入 friction/restitution。C ABI 保持 v0.6/22 symbols。 | active cloth 结构邻边若参与粒子碰撞，会被全局 particle radius 持续撑开并造成布料自锁；若永久排除，又会让 tear/cut 后的裂口两侧互相穿透。canonical record 与当场读取 active flag 同时保证 parallel constraints、断裂恢复和 CPU/CUDA 离散结果一致；限定到 cloth 二体 edge 既覆盖 P1-2/P1-4 的 active-mask 时序，又避免破坏冻结 P0 `DistanceConstraint` 的既有 bit-compatible collision fixture，也避免把 bend 四点能量误解释为六条拓扑邻边。 |
+| DL-20 | 2026-07-27 | **Phase 1 Unity exit 证据与独立性能记录**：沿用 DL-16 的 400×250 workload、fixed-tick replay 与 `step + direct NativeArray position/normal readback + Mesh upload` 计时边界，在当前 v0.6/P1-7 集成线上固定 100,000 initial、250 splits、100,250 active、199,350 warp/weft constraints、249 cut-broken IDs、100,000 render bindings、198,702 render triangles、radius 0.006、2 iterations、2 substeps/frame、120 warm-up + 600 samples。K≥5 独立 Unity batchmode 取最大 per-window median 及同窗 p95；绝对门 median ≤16.667 ms、p95 ≤33.334 ms、steady managed allocation=0 B。原始窗口独立记录在 `tests/perf/phase1_exit_unity_rtx4070_laptop.json`，不得并入或回改 DL-5 pure-distance 与 P1-1 cloth+bend 基线。同后端 replay 为逐帧 full-state hash bit-exact；CPU/CUDA 只要求离散 ID/count/flags exact、浮点遵守 DL-4。一次性 cut event 单独报告。C ABI/plugin 保持 v0.6/22 symbols。 | Phase 1 收官需要把 P1-1～P1-7 的功能证据、Unity 实际帧路径和当前 P1-7 自碰撞语义汇总为可复验门禁，同时避免拿集成场景数字污染两个更窄且已锁定的性能基线。明确 same-backend bit determinism 与 cross-backend tolerance 的边界可防止把不同契约混写；把 cut event 与 steady-state 分开可诚实暴露 topology 延迟而不粉饰实时帧预算。 |
 
 ---
 
@@ -145,11 +146,17 @@
 - Unity 接入:native plugin + C# 绑定;**先允许 GPU→CPU→GPU 回读兜底**,渲染动态网格。
 
 **验收标准:**
-- [ ] Unity 场景中实时(60+FPS)十万级布料粒子,可沿任意轨迹剪开、可撕裂扩展。
-- [ ] 撕裂方向随经纬/纤维方向变化可见且可调。
-- [ ] 切割后渲染网格拓扑正确(无裂缝穿帮、法线正确)。
-- [ ] 确定性回放:同一操作序列可复现核心仿真结果。
+- [x] Unity 场景中实时(60+FPS)十万级布料粒子,可沿任意轨迹剪开、可撕裂扩展。
+- [x] 撕裂方向随经纬/纤维方向变化可见且可调。
+- [x] 切割后渲染网格拓扑正确(无裂缝穿帮、法线正确)。
+- [x] 确定性回放:同一操作序列可复现核心仿真结果。
+- [x] Phase 1 integrated 100k benchmark 达到绝对性能门且 steady managed allocation 为 0 B。
 - [ ] CC 审核通过。
+
+P1-8 的逐项数值证据、确定性边界与未达标项见
+`docs/P1_8_HANDOFF.md`。上面五项技术门已自评通过；CC 尚未审核，因此 Phase 1
+仍未完成，不得进入 Phase 2。P0-L 的人工场景验证仍保持
+`blocked:needs-human-validation`。
 
 ### Phase 2 — 体素柔体切割 + 二次破坏 + 粘性
 
