@@ -5,7 +5,7 @@
 - 状态：`review`，交 Claude Code 统一审核；未置 `done`。
 - superproject / native / Unity 分支：`feat/P1-6-interaction`。
 - integration commits：native `9a89634`、Unity `d9b9f22`；superproject
-  feature pointer `d0c01a6`；superproject integration merge 待本轮回填。
+  feature pointer `d0c01a6`；superproject integration merge `f6bb10c`。
 - native commits：
   - `4140c36` `feat(P1-6): 新增确定性运动学抓取目标`
   - `ffa7523` `test(P1-6): 覆盖抓取目标四类门禁`
