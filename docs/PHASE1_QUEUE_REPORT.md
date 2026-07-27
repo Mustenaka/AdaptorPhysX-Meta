@@ -10,7 +10,7 @@
 - P1-1～P1-8 全部按依赖顺序执行并合入三个仓库的 `phase/P1-integration`。
 - native `cpu/cuda × Debug/Release` 四配置在每个任务上均通过。
 - Unity 2022.3.54f1 batchmode EditMode 由 P1-1 的 8/8 增长至
-  P1-8 的 K5 各 30/30；P1-1、P1-2 审核复验后的当前集成线为 32/32。
+  P1-8 当前 K5 各 48/48；P1-1、P1-2 审核复验后的当前集成线为 32/32。
   P1-3 补齐自动绑定、法线和 direct NativeArray 通路后为 K5 各 34/34。
   P1-4 按人类 DL-11 补齐显式 maximum、exact details 与无重分配门禁后为
   36/36。
@@ -26,8 +26,8 @@
   不改 ABI；本次 P1-4 DL-11 补齐再以纯 additive 方式升至 v0.5 / 21
   symbols，P1-6 native 抓取再升至 v0.6 / 22 symbols。已冻结 v0.0 九个
   symbols、既有 POD 布局以及 16-byte `ApxDistanceConstraintDesc` 均保持不变。
-- 新增 DL-10～DL-19；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
-  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-19。
+- 新增 DL-10～DL-20；预分配给 P1-4 的 DL-11 按授权保留原编号，因此文档中的
+  时间顺序为 DL-10、DL-12、DL-11、DL-13～DL-20。
 - 未删除、移动文件或改变既有 Unity GUID；新增 Unity 资产均带 `.meta`。
 - P0-L 保持 `blocked:needs-human-validation`，未触碰其 Unity 场景人工验证。
 
@@ -45,7 +45,7 @@
 | P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
 | P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `c3f2327` | `00011aa` / `e89e244` |
 | P1-7 | review | `feat/P1-7-self-collision` | `851d4b7` | `9b666c6` | `1904a1e` / `57cfbe7` |
-| P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
+| P1-8 | review | `feat/P1-8-demo-and-gates` | `763cf04` | `529c4ff` | 当前交付 merge 见 §4 |
 
 ### P1-1：布料距离、弯曲与各向异性
 
@@ -224,30 +224,45 @@
 
 ### P1-8：Unity Phase 1 demo、回放与 100k 性能
 
-- native：源码相对 P1-7 无变更；四配置复验与 P1-7 相同并全部通过。
-- Unity：五个独立 batchmode 窗口均 30/30；XML 位于
-  `AdaptorPhysX_Native/out/P1-8-unity/results-k1.xml`～`results-k4.xml`，
-  第五正式窗口为 `results.xml`。
+- 当前交付：native feature `7978658` / integration `763cf04`；
+  Unity feature `e724ccf` / integration `529c4ff`；三仓 feature 均为
+  `feat/P1-8-demo-and-gates`。
+- native：计算源码相对 P1-7 无变更；CPU Debug 104/104 unit、10/10
+  determinism；CPU Release 103/103、10/10；CUDA Debug 123/123、
+  20/20、20/20 crosscheck、2 perf pass + 4 Release-only skip；
+  CUDA Release 122/122、20/20、20/20、6/6 perf。
+- Unity：五个独立 batchmode 窗口均 48/48，0 failed/skipped/inconclusive/
+  compile errors；XML 为
+  `AdaptorPhysX_Native/out/P1-8-unity/results-final-k1.xml` 至
+  `results-final-k5.xml`。
 - workload：100,000 initial particles、250 splits、100,250 active particles、
-  199,350 warp/weft constraints、100,000 render bindings、2 iterations、
-  2 substeps/frame、120 warm-up + 600 samples；计时包含
-  `Step(1/60) + 100k render-position readback`。
+  199,350 warp/weft constraints、249 cut-broken IDs、100,000 render bindings、
+  198,702 render triangles、radius 0.006、2 iterations、2 substeps/frame、
+  120 warm-up + 600 samples；计时包含 `Step(1/60) + direct NativeArray
+  position/normal readback + Mesh upload`，五窗 steady managed allocation 均 0 B。
 - perf K5：
 
 | window | median ms | p95 ms | cut event ms |
 |---:|---:|---:|---:|
-| 1 | 8.1660 | 9.2410 | 162.4459 |
-| 2 | 8.1973 | 9.2801 | 160.9359 |
-| 3 | 8.2755 | 9.5147 | 155.7852 |
-| 4 | 8.2477 | 9.2821 | 155.1477 |
-| 5 | 8.2999 | 9.3754 | 158.9951 |
+| 1 | 8.3056 | 9.3223 | 159.2044 |
+| 2 | 8.3839 | 9.5666 | 154.6199 |
+| 3 | 8.2904 | 9.4017 | 154.4263 |
+| 4 | 8.2902 | 9.3653 | 152.5472 |
+| 5 | 8.2775 | 9.4361 | 155.1192 |
 
-- 保守结果：最大 median `8.2999 ms`、最大 p95 `9.5147 ms`，通过
-  16.667/33.334 ms 门；最大一次性 cut event `162.4459 ms`，按 DL-11
-  作为 topology event 单独记录。
-- 环境：NVIDIA GeForce RTX 4070 Laptop GPU（driver 596.49）、
-  Intel Core i9-13900HX、MSVC 19.44.35226、CUDA 12.6、CMake 3.30.2。
-- ABI / DL：保持 v0.3 / 15 symbols，plugin SHA-256 不变；新增 DL-16。
+- 保守结果：最大 median 的 K2 为 `8.3839 ms`、同窗 p95 `9.5666 ms`
+  （约 119.28 FPS），通过 16.667/33.334 ms 门；最大一次性 cut event
+  `159.2044 ms`，按 DL-11/DL-20 作为 topology event 单独记录。
+- 独立记录：`AdaptorPhysX_Native/tests/perf/phase1_exit_unity_rtx4070_laptop.json`
+  与 `tests/perf/README.md` 新条目；未修改 DL-5 或 P1-1 baseline。
+- Phase 1 Exit 自评：五个技术项通过；Claude Code 审核未通过，因此 ROADMAP §4
+  CC 项保持未勾选，Phase 1 未完成。
+- 环境：RTX 4070 Laptop GPU（driver 596.49，8188 MiB）、i9-13900HX、
+  Unity 2022.3.54f1、MSVC 19.44.35226 / toolset 14.44.35207、
+  CUDA 12.6.20、CMake 3.30.2。
+- ABI / DL：保持 v0.6 / 22 symbols，plugin SHA-256
+  `C786758E9656E3714C2B799195F0A2308860EB407DB3679F501A8DC787D6F215`；
+  保留 DL-16，新增 DL-20。
 - blocked：无。
 
 ## 3. 新增 Decision Log
@@ -264,6 +279,7 @@
 | DL-17 | P1-3 | stable closest-triangle auto bind、serialized binding、CSR area-weighted GPU normal、direct NativeArray fallback 与 additive ABI v0.4。 |
 | DL-18 | P1-6 | stable-ID kinematic target、integration/solver 固定重施、release 清零 velocity、CUDA fixed-slot partial upload 与 additive ABI v0.6。 |
 | DL-19 | P1-7 | active cloth-neighbor canonical records、parallel edge 语义、tear/cut 后恢复、P0 legacy distance 冻结边界与 CPU/CUDA 共用查询。 |
+| DL-20 | P1-8 | 当前 v0.6/P1-7 Unity exit workload、独立 K5 JSON/README、same-backend bit replay 与 CPU/CUDA DL-4 边界、cut event 单独报告。 |
 
 完整内容与理由见 `docs/ROADMAP.md`；D1–D10 与 DL-1～DL-10 的既有内容未修改。
 
@@ -316,6 +332,9 @@
   - superproject integration merge：`1904a1e7ce30b2d1d18c10b3aa319c147dfb45e8`
   - native：`851d4b79cdef34e00e6af6a846f533c41fb635ed`
   - Unity：`9b666c6bcc01ce941aad6038801a54a6d275b70c`
+- P1-8 demo-and-gates 收官后的 submodule 集成点：
+  - native：`763cf0483e84ff66450620ff90a36de877019d68`
+  - Unity：`529c4ff9c3067f71bffb3948e9254e0d0cc1e3de`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。
@@ -328,7 +347,7 @@
   原任务验收 Unity 场景；本队列未执行或改变该验证。
 - Claude Code：统一审核 P1-1～P1-8；通过后才可把各任务从 `review`
   置为 `done`。
-- 产品级可选裁决：P1-8 一次性 100k topology cut event 最慢
-  `162.4459 ms`，不属于已锁定 steady-state 60+FPS 门；若产品要求切割事件也有
+- 产品级可选裁决：P1-8 当前一次性 100k topology cut event 最慢
+  `159.2044 ms`，不属于已锁定 steady-state 60+FPS 门；若产品要求切割事件也有
   硬实时预算，应另立性能任务，不回改本阶段基线。
 - 在 Claude Code 审核与 P0-L 人工裁决前，不宣布 Phase 1 完成，不进入 Phase 2。

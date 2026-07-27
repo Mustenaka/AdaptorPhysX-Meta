@@ -1,4 +1,158 @@
-# P1-8 交接：Unity Phase 1 demo、确定性回放与 100k 性能
+# P1-8 交接：Unity demo、确定性回放与 Phase 1 性能收官
+
+> 本节是 `feat/P1-8-demo-and-gates` 在当前 v0.6/P1-7 集成线上的正式交付；
+> 文末旧记录是早期 v0.3 基线，仅保留溯源，已被本节取代。
+
+## Task
+
+- 状态：`review`（等待 Claude Code 统一审核，不置 `done`）
+- 三仓 feature 分支：`feat/P1-8-demo-and-gates`
+- native feature / integration：`7978658` / `763cf04`
+- Unity feature / integration：`e724ccf` / `529c4ff`
+- superproject 计划 commit：`63bf734`；最终 docs/pointer 与 integration commit
+  见队列报告。
+
+## What
+
+- 复用独立 `PhaseOneDemo.unity` 与既有附加组件，不修改
+  `CutTest.unity`、`ClothSim.unity` 或其 `.meta`。
+- 100k scene 继续使用 row-major stable IDs、不同 warp/weft compliance、
+  fixed dt `1/120`、fixed-tick input/replay、同 query native strong commit +
+  precise render cut、P1-7 active cloth-neighbor self-collision，以及 persistent
+  `NativeArray` position/normal readback 与 `Mesh` upload。
+- 收官门新增精确断言：serialized 400×250/2 iterations/radius 0.006/anisotropy
+  参数、249 个升序 cut-broken IDs、250 stable splits、100,250 active particles、
+  nonzero render cut triangles 与 finite position/normal。
+- benchmark 独立命名为 `phase1_exit_unity_100k`；五个原始窗口、provenance 与
+  conservative 选择规则落入 native `tests/perf`，未改变 DL-5 或 P1-1 baseline。
+- Unity-MCP 本线程无可用连接；按 `unity-mcp-orchestrator` 技能的安全回退使用
+  Unity 2022.3.54f1 batchmode 完成编译、数值、PlayMode scene 与 K5 验证。
+
+## Files
+
+- Unity 数值/scene/perf 门：
+  `Assets/Plugins/AdaptorPhysX/Tests/EditMode/PhaseOneDemoEditModeTests.cs`
+- 复用且未改：
+  `Assets/Scenes/PhaseOneDemo.unity`、
+  `Assets/Scripts/APEX/Usage/PhaseOneDemoController.cs`、
+  `Assets/Plugins/AdaptorPhysX/Runtime/PhaseOneReplay.cs`、
+  `Assets/Plugins/AdaptorPhysX/Runtime/PhaseOneClothWorkload.cs`
+- perf 记录：
+  `AdaptorPhysX_Native/tests/perf/phase1_exit_unity_rtx4070_laptop.json`、
+  `AdaptorPhysX_Native/tests/perf/README.md`
+- 文档：`docs/P1_8_PLAN.md`、本 HANDOFF、`docs/ROADMAP.md`、
+  `docs/TASKS.md`、`docs/PHASE1_QUEUE_REPORT.md`
+
+## Tests
+
+### native 四配置
+
+| 配置 | unit | determinism | crosscheck | perf | 结果 |
+|---|---:|---:|---:|---:|---|
+| CPU Debug | 104/104 | 10/10 | n/a | n/a | pass |
+| CPU Release | 103/103 | 10/10 | n/a | n/a | pass |
+| CUDA Debug | 123/123 | 20/20 | 20/20 | 2 pass + 4 Release-only skip | gate pass |
+| CUDA Release | 122/122 | 20/20 | 20/20 | 6/6 | pass |
+
+- P0 frozen 三个 native sources 与两个 legacy C ABI determinism/crosscheck fixtures
+  相对 P1-7 起点零差异。
+- ABI header/`.def`/export verifier/sync expected 零差异；无 native 计算源码变更。
+- P1-2 literal propagation 仍为 ID 0/substep 1、共享端点 ID 1/substep 2；
+  P1-7 broken-edge collision restore/contact IDs 继续 CPU/CUDA exact。
+
+### P1-8 unit / determinism / crosscheck / scene
+
+- unit：row-major 12-particle fixture 的 IDs/counts/directions、warp/weft compliance、
+  break threshold、固定顶行、bindings/indices 与 replay invalid/strong guarantee 全绿。
+- determinism：同一 CPU timeline 独立运行两次 60 帧；command、cut result、
+  full positions、broken IDs 与 cursor 的逐帧累计 hash bit-exact。
+- crosscheck：CPU/CUDA 的 cut IDs/counts、particle count、broken IDs exact；
+  positions 在 step 1 使用 `1e-5`、60 帧使用 `1e-4`。跨后端没有伪称 bit-exact，
+  因 CPU/CUDA 浮点执行路径不同，DL-4 才是已锁定契约。
+- scene：batchmode 打开已提交 `PhaseOneDemo.unity`，验证 400×250 serialized
+  workload 与必需组件；进入 PlayMode 固定推进 31 ticks 后得到 250 splits、
+  100,250 particles、nonzero replay hash 与 nonzero precise render-cut triangles。
+- legacy：`CutTest.unity`、`ClothSim.unity` 及其 `.meta` 相对任务起点
+  `git diff --exit-code` 为 0。
+
+### Unity K5 与 100k 性能
+
+- 五个独立 Unity 2022.3.54f1 batchmode 窗口均为
+  `48/48 passed, 0 failed, 0 skipped, 0 inconclusive, 0 compile errors`。
+- XML：`AdaptorPhysX_Native/out/P1-8-unity/results-final-k1.xml` 至
+  `results-final-k5.xml`。
+- 固定 workload：100,000 initial、250 split、100,250 active particles、
+  199,350 warp/weft constraints、249 cut-broken IDs、100,000 render bindings、
+  198,702 render triangles、radius 0.006、2 iterations、2 substeps/frame、
+  120 warm-up + 600 samples、collision=true。
+- timing：`Step(1/60) + direct NativeArray position/normal readback + Mesh upload`；
+  steady managed allocation 每窗均为 `0 B`。
+
+| window | median ms | p95 ms | cut event ms |
+|---:|---:|---:|---:|
+| 1 | 8.3056 | 9.3223 | 159.2044 |
+| 2 | 8.3839 | 9.5666 | 154.6199 |
+| 3 | 8.2904 | 9.4017 | 154.4263 |
+| 4 | 8.2902 | 9.3653 | 152.5472 |
+| 5 | 8.2775 | 9.4361 | 155.1192 |
+
+- 保守结果：最大 median 的 K2 为 `8.3839 ms`、同窗 p95 `9.5666 ms`
+  （约 `119.28 FPS`），通过 `16.667/33.334 ms` 绝对门。
+- 最大一次性 cut event `159.2044 ms`，按 DL-11/DL-20 单独记录，不混入
+  steady-state；它是产品体验待裁决项，不触发已定义的 `blocked:perf`。
+- 环境：RTX 4070 Laptop GPU（driver 596.49，8188 MiB）、
+  i9-13900HX、Unity 2022.3.54f1、MSVC 19.44.35226 /
+  toolset 14.44.35207、CUDA 12.6.20、CMake 3.30.2。
+
+## ABI
+
+- 无 ABI 变更；保持 v0.6 / 22-symbol 精确集合及全部既有 POD layout。
+- 本任务不重建 plugin；继续使用 P1-7 native baseline
+  `6895db3a06c517cbee8d460421f7a31837845ab1`。
+- `adaptorphysx.dll` SHA-256 保持
+  `C786758E9656E3714C2B799195F0A2308860EB407DB3679F501A8DC787D6F215`。
+
+## Phase 1 Exit Criteria 自评
+
+| 条目 | 自评 | 数值证据 / 边界 |
+|---|---|---|
+| 实时任意轨迹剪开 + 撕裂扩展 | PASS（技术门） | 100k live/scripted query 共用 fixed-tick native/render cut；K5 119.28 FPS；P1-2 literal tear 为 ID 0/substep 1、共享端点 ID 1/substep 2。benchmark 默认 threshold 100 以保持固定拓扑，用户可调参数不混入性能口径。 |
+| 各向异性可见可调 | PASS（技术门） | scene serialized warp/weft compliance `1e-7/2e-6`；P1-1 定量 strain fixture 与 P1-8 exact 参数门均通过。 |
+| 渲染拓扑、法线与接缝正确 | PASS（数值门） | P1-5 triangle count/area/UV/normal/无孤立或退化顶点门；P1-8 同 query PlayMode render cut 非零，100k position/normal finite。人工观感仍属于未触碰的 P0-L。 |
+| 确定性回放 | PASS | 同后端 60 帧逐帧 full-state hash bit-exact；CPU/CUDA 离散 exact、浮点 DL-4。 |
+| Phase 1 完整性能 | PASS | K5 conservative `8.3839/9.5666 ms`、0 B，绝对门通过；独立 JSON/README，不污染既有基线。 |
+| Claude Code 审核 | **未达标** | 本任务和 P1-1～P1-7 均只置 `review`；必须由 Claude Code 审核后才能置 `done`。 |
+
+因此不得宣布 Phase 1 完成，也不得进入 Phase 2。P0-L 继续
+`blocked:needs-human-validation`。
+
+## Acceptance
+
+- [x] 独立 100k demo、live arbitrary trajectory 与 scripted replay 可复验。
+- [x] cut/split、tear evidence、P1-7 self-collision、dual-mesh/render cut 在同一
+  Phase 1 门禁矩阵中有明确数值证据。
+- [x] same-backend bit replay 与 cross-backend DL-4 边界写清。
+- [x] native 四配置、Unity K5、P0/ABI/legacy scenes 零差异全绿。
+- [x] 独立 tests/perf JSON + README 已落盘；未修改固定 workload 或既有 baseline。
+- [x] 无文件删除、移动、GUID/`.meta` 变化；未触碰 P0-L。
+- [ ] Claude Code 统一审核尚未完成。
+
+## Open questions
+
+- 一次性 100k cut event 最大 `159.2044 ms`；若产品要求 topology event 也小于
+  16.667 ms，应另立后续优化任务，不回改当前 steady-state 基线。
+- DL-6 禁止 friction/restitution；当前“卷曲”由 bend/外力与法向不穿透实现。
+  若需要切向抓附手感，须由人类另行裁决 contact material。
+
+## Decision Log
+
+- 新增 DL-20：锁定当前 v0.6/P1-7 Phase 1 exit 证据、独立 K5 记录、
+  replay 确定性边界与 cut-event 报告方式。
+- 未修改 D1–D10 或 DL-1～DL-19。
+
+---
+
+## 附录：已被当前交付取代的早期 v0.3 记录
 
 ## Task
 
