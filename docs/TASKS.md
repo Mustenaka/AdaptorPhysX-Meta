@@ -37,7 +37,7 @@
 |---|---|---|---|---|---|
 | P1-0 | Unity native plugin 打包 + C# `NativeMethods`/SafeHandle 绑定 | done | codex | P0-8 | Windows x64 CPU/CUDA EditMode 6/6;回读兜底已实现;CC APPROVE(2026-07-26 逐项实机核对)。DL-9 已锁定(DLL+cudart 入库) |
 | P1-0a | native→Unity 构建+复制脚本(DL-9)+ 标注 DLL 为生成物 | done | codex | P1-0 | 一键构建/复制通过;本次源/目标 hash 一致;九导出、唯一 NVIDIA 直接依赖与 Unity EditMode 6/6 证明功能等价;README 已标注生成物与 VC++ 前置 |
-| P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | doing | codex | P0-4 | 各向异性可见可调;对拍 |
+| P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | review | codex | P0-4 | CPU/CUDA cloth+bend、60 帧 hash 与 DL-4 对拍全绿;K5 保守 median 5.0415ms/p95 6.5881ms;Unity 8/8;待 CC 审核 |
 | P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | todo | — | P1-1 | 拉力下从局部裂口扩展 |
 | P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | todo | — | P1-0 | 渲染跟随仿真形变;无穿帮 |
 | P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | todo | — | P0-7,P1-1 | 沿轨迹断键;粒子分裂两侧独立 |
