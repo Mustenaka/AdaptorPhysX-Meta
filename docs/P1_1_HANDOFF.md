@@ -1,5 +1,61 @@
 # P1-1 交接：布料距离、弯曲与各向异性
 
+## 审核修正复验（2026-07-27）
+
+本节是已批准计划中 P2-1、P2-2、P3-1～P3-4 的最终复验记录；下文原始 P1-1
+交付数字保留作历史基线，但测试计数、Unity baseline 与插件 hash 以本节为准。
+
+- native feature commits：
+  - `42e2635` `fix(P1-1): 吸收布料弯曲审核修正`
+  - `afe546a` `perf(P1-1): 记录审核修正 K5 与查询代价`
+- native integration：`8590246`
+- Unity managed commit：`4aa6a2c`
+- Unity plugin/README commit：`4f681dd`
+- Unity integration：`2d9af6b`
+
+### 审核发现处理
+
+- [x] P2-1：CPU/CUDA bend solver 删除 current geometry 退化检查；保留 rest
+  预检、finite、denominator 与 candidate 原子提交守卫。current 共线/重合测试改为
+  断言 finite、world 未 poison 且非驻点产生合法非零修正。
+- [x] P2-2：各向异性 fixture 使用 warp `1.60` / weft `2.00`，均高于
+  `1.2` predicted stretch ratio，并用前置断言锁定跨 P1-2 语义。
+- [x] P3-1：cloth distance constraint 上限为 `UINT32_MAX-1`，
+  `UINT32_MAX` 只表示 `APX_NO_SUPPORTING_CLOTH_CONSTRAINT`。
+- [x] P3-2：C ABI 明确 `breakThreshold` 是 integration 后、首次 solver
+  iteration 前的 predicted strain，不是求解后 strain。
+- [x] P3-3：注释与测试覆盖曲面 rest 被压平后的能量驻点；rigid no-op 与
+  compliant lambda 累积均有限、确定且无害。
+- [x] P3-4：CUDA broken-ID 查询只下载 298,701 个 active flags
+  （1,194,804 bytes），Phase 4 TODO 旁记录 K=5 单次代价。
+
+### 最终门禁
+
+| 配置 | unit | determinism | crosscheck | perf | 结果 |
+|---|---:|---:|---:|---:|---|
+| CPU Debug | 90/90 | 8/8 | n/a | n/a | pass |
+| CPU Release | 89/89 | 8/8 | n/a | n/a | pass |
+| CUDA Debug | 108/108 | 16/16 | 17/17 | 2 pass + 3 Release-only skip | pass |
+| CUDA Release | 107/107 | 16/16 | 17/17 | 5/5 | pass |
+
+- 100k cloth+bend resident K=5（median / p95）：
+  `4.2061/6.1595`、`4.2953/6.1116`、`5.0368/6.7639`、
+  `4.9512/6.4775`、`4.5187/5.9303 ms`。保守 median `5.0368 ms`，
+  paired p95 `6.7639 ms`，通过 `≤8 / <16.667 ms`。
+- broken-ID query K=5：
+  `0.5202 / 0.5160 / 0.5469 / 0.7602 / 0.5387 ms`；保守值
+  `0.7602 ms`。记录：
+  `tests/perf/phase1_cloth_bend_review_rtx4070_laptop.json`。
+- Unity 2022.3.54f1 batchmode EditMode：
+  `32/32 passed, 0 failed, 0 skipped, 0 inconclusive, 0 compile errors`；
+  XML：`AdaptorPhysX_Native/out/P1-1-unity/results-review.xml`。
+- packaged native baseline：`8590246de74ed5bc72541c5c93c71cb56b51bbcd`；
+  `adaptorphysx.dll` SHA-256：
+  `71BD561F0B8A4A4A88EF0551044BC0A8844355816FEE3949208D535ADDE87559`。
+- P0 legacy 五个既有测试源相对 Phase 1 起点 diff 为 0；未删除文件。
+- 本次修正不新增/修改 ABI 或 export：当前集成线保持 v0.3 / 15 symbols；
+  不新增/修改 Decision Log，DL-10 保持已锁定内容。
+
 ## Task
 
 - 状态：`review`（保留给 Claude Code 统一审核，不置 `done`）

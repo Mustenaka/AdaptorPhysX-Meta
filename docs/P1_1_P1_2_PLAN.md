@@ -98,7 +98,8 @@ typedef struct ApxClothDistanceConstraintDesc {
 | `direction` | `uint32_t` | 20 | warp/weft/shear 三值之一 |
 
 `sizeof(ApxClothDistanceConstraintDesc) == 24`，alignment 为 4。Unity 镜像保持
-相同字段顺序、类型、size 和 offsets。
+相同字段顺序、类型、size 和 offsets。`breakThreshold` 度量 integration 完成后、
+第一个 solver iteration 之前的 predicted stretch ratio，不是求解后应变。
 
 ### 2.4 `ClothDistanceConstraintSet` SoA
 
@@ -116,6 +117,9 @@ typedef struct ApxClothDistanceConstraintDesc {
 
 选择 `uint32_t activeFlags` 而非 `bool/uint8_t`，避免 C++ `vector<bool>`、设备侧
 字节写和 ABI/后端布局差异。P1-1 就建立并上传该数组，使 P1-2 不再改数据形状。
+cloth distance constraint 总数上限为 `UINT32_MAX-1`，确保
+`APX_NO_SUPPORTING_CLOTH_CONSTRAINT == UINT32_MAX` 永远不会与有效 stable ID
+混淆。
 
 ### 2.5 break threshold 预计算与输入校验
 
@@ -371,16 +375,20 @@ nextXi = xi + wi*deltaLambda*gradient[i]
    返回/拒绝 dispatch，不写状态。
 2. `restGeometryValid == 0`：no-op，lambda/positions 不变。
 3. supporting cloth constraint 已 broken：no-op，lambda/positions 不变。
-4. 对当前 stencil 重做 §3.2 的公共边、固定六 pair 重合和两个 triangle
-   degeneracy 检查；当前公共边长度 0、任意两粒子位置重合、任一零面积或三点
-   共线均确定性 no-op。
-5. 当前 edge/cross、h、C、gradient、alpha 或 denominator 非有限：
+4. 当前 h、C、gradient、alpha 或 denominator 非有限：
    `poisonNumerically()` / device numerical status，且本 constraint 不做部分写入。
-6. `denominator == 0`：no-op。
-7. 先计算四个 candidate positions 和 candidate lambda；任一非有限则 poison，
+5. `denominator == 0`：no-op。
+6. 先计算四个 candidate positions 和 candidate lambda；任一非有限则 poison，
    全部有限后才提交。
-8. 只有 `invMass > 0` 的粒子写 position；`invMass == 0`（包括 `-0.0F`）
+7. 只有 `invMass > 0` 的粒子写 position；`invMass == 0`（包括 `-0.0F`）
    的 position/previousPosition/velocity/invMass bits 必须保持完全不变。
+
+按审核删除原规则 4：求解期不重做 current geometry 退化检查。运行时 h 是当前
+位置的线性组合、E 是二次型、gradient 对 h 线性；没有除法、开方或叉乘归一化。
+current stencil 重合/零面积仍有定义，继续投影；安全边界仅为规则 4～6 的有限性与
+denominator/candidate 守卫。曲面 rest(`E0>0`)被压到 `h=0` 时是能量驻点：
+rigid constraint 由 denominator zero 确定性 no-op，compliant constraint 可积累
+有限 lambda 而位置不动，行为确定且无害。
 
 ### 3.4 为什么不需要 `|cos|` clamp
 
@@ -733,7 +741,7 @@ fine render mesh topology 仍属于 P1-4/P1-5，不在 P1-2 偷做。
 - lambda 在同 substep 两次 iteration 持续，下一 substep 清成 `+0.0F`。
 - fixed particle 用 `-0.0F invMass`，position/previous/velocity/invMass bits
   完全不变。
-- rest/current 各覆盖：
+- rest geometry 覆盖：
   - 公共边长度 0；
   - triangle A 零面积；
   - triangle B 零面积；
@@ -742,8 +750,11 @@ fine render mesh topology 仍属于 P1-4/P1-5，不在 P1-2 偷做。
   - 两个 opposite 粒子彼此重合、但两个 triangle 各自仍非退化；
   - 近共面同向/反向 normal；
   - §3.4 的传统 cos 越界风险输入。
-- 所有退化 case：返回 success/no-op，positions/lambda bits 不变，world 仍
+- rest 退化 case：返回 success/no-op，positions/lambda bits 不变，world 仍
   numerically valid，无 NaN/Inf。
+- current geometry 另覆盖三角形共线与四点重合：断言结果有限、修正合法且 world
+  不 poison；非驻点 case 必须产生非零 lambda/position correction，不能被当作
+  退化 no-op；曲面 rest 压平的驻点按 §3.3 断言有限 lambda 与不动位置。
 - supporting cloth ID 非法/端点不匹配 batch rollback；supporting edge broken 后
   bend 同 substep no-op。
 
@@ -780,8 +791,9 @@ weftMeanStrain >= 0.10
 warpMeanStrain < 0.25 * weftMeanStrain
 ```
 
-同时设置 warp `breakThreshold=1.10`、weft `1.50`，断言 threshold 与
-breakLengthSquared 可观察且 P1-1 不会主动断裂。数值断言失败不得改成肉眼验收。
+同时设置 warp `breakThreshold=1.60`、weft `2.00`，均高于 fixture 的 1.2
+predicted stretch ratio；断言 threshold 与 breakLengthSquared 可观察且 P1-2
+落地后第一个 substep 也不会使该 fixture 断裂。数值断言失败不得改成肉眼验收。
 
 ### 7.5 Legacy P0 bit-compatible 硬门
 
@@ -887,6 +899,13 @@ sample = 600 frames/window
 timed scope = pipeline step + sync
 excluded = construction, K/qScale precompute/upload, broken-ID query, final readback
 ```
+
+broken-ID query 另在 resident gate 之外测量
+`sync + 298,701 activeFlags download (1,194,804 bytes) + stable host scan` 的单次
+代价，并把实测值写到 Phase 4 TODO 与 P1-1 handoff；它不混入上述固定 workload。
+审核修正后的 K=5 独立进程实测为
+`0.5202 / 0.5160 / 0.5469 / 0.7602 / 0.5387 ms`，按最保守 median
+记录为 `0.7602 ms`。
 
 输入使用确定性小幅 z 扰动，使 bend solver 不只是全零 C 路径；rest lengths 从
 初始位置计算。warp/weft/shear compliance 和 bend compliance 固定写进 benchmark
