@@ -4,8 +4,8 @@
 
 - 状态：`review`，交 Claude Code 统一审核；未置 `done`。
 - superproject / native / Unity 分支：`feat/P1-6-interaction`。
-- integration commits：native `9a89634`、Unity `d9b9f22`；superproject
-  feature pointer `d0c01a6`；superproject integration merge `f6bb10c`。
+- integration commits：native `9a89634`、Unity `0c133ae`；superproject
+  feature pointer `1947a92`；superproject integration merge `eadd187`。
 - native commits：
   - `4140c36` `feat(P1-6): 新增确定性运动学抓取目标`
   - `ffa7523` `test(P1-6): 覆盖抓取目标四类门禁`
@@ -15,6 +15,7 @@
   - `a6953d8` `build(P1-6): 同步 v0.6 Unity 插件`
   - `77897b1`、`e7e8e7d`、`3f41337`：EditMode 射线夹具生命周期、layer 与切面校准。
   - `6b2061b` `fix(P1-6): 拒绝零 tick 回放序列`
+  - `ad22aba` `build(P1-6): 固化 integration 插件基线`
 
 ## What
 
@@ -100,10 +101,13 @@
   `results-final-k5.xml`。
 - ray picking→fixed-tick trajectory→`apxCut`、native pin/move/release、非法输入、
   timeline clone/validation/cursor 与 60 tick replay determinism 全绿。
-- 100k input K5 median：`26.4867 / 25.3746 / 27.2013 / 26.5807 /
-  27.2719 ms`；保守 `27.2719 ms`，通过 `250 ms` 门。
-- 既有 100k demo 热路径最保守 median `7.8196 ms`、p95 `13.0128 ms`，
-  steady-state managed allocation `0 B`；最大一次性 cut event `163.2513 ms`。
+- 100k input K5 median：`25.0156 / 25.0618 / 26.1970 / 28.2163 /
+  26.1081 ms`；保守 `28.2163 ms`，通过 `250 ms` 门。
+- 既有 100k demo 热路径最保守 median `7.2952 ms`、p95 `8.5408 ms`，
+  steady-state managed allocation `0 B`；最大一次性 cut event `160.3147 ms`。
+- 环境：NVIDIA GeForce RTX 4070 Laptop GPU（driver 596.49）、
+  Intel Core i9-13900HX、MSVC 19.44.35226、CUDA 12.6、CMake 3.30.2、
+  Unity 2022.3.54f1。
 
 ## ABI
 
@@ -113,9 +117,9 @@
   `ApxDistanceConstraintDesc`）与 topology seal 均未改变。
 - `.def`、CMake export verifier、sync script `$expected`、Unity reflection
   期望集四处同步。
-- plugin native baseline：`ffa7523aae3fe50e6db6c37d97f46fef49219e0b`；
+- plugin native baseline：`9a896344c88e72a5b842d511e934268cf92e8831`；
   `adaptorphysx.dll` SHA-256：
-  `8E945EFB477E42B685854775B75B4FEDE80C1D274323A17E269B59873BA1509F`。
+  `C51DF66B92F3AFD5B2DC38402FE16F311767FF135D6501232DF1EFE4307E0F4D`。
 
 ## Acceptance
 
