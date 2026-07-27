@@ -9,9 +9,9 @@
 
 - P1-1～P1-8 全部按依赖顺序执行并合入三个仓库的 `phase/P1-integration`。
 - native `cpu/cuda × Debug/Release` 四配置在每个任务上均通过。
-- Unity 2022.3.54f1 batchmode EditMode 最终由 P1-1 的 8/8 增长至
-  P1-8 的 K5 各 30/30；所有正式结果均为 0 failed、0 skipped、
-  0 inconclusive、0 compile errors。
+- Unity 2022.3.54f1 batchmode EditMode 由 P1-1 的 8/8 增长至
+  P1-8 的 K5 各 30/30；P1-1 审核修正后的当前集成线为 32/32。
+  所有正式结果均为 0 failed、0 skipped、0 inconclusive、0 compile errors。
 - 所有绝对性能门均通过；没有任务标记 `blocked:perf`，因此未追加 P1-9。
 - C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 升至 v0.2、
   P1-4 升至 v0.3；P1-2/P1-5～P1-8 不改 ABI。已冻结 v0.0 九个
@@ -39,14 +39,23 @@
 
 ### P1-1：布料距离、弯曲与各向异性
 
-- native：CPU Debug 71/71 unit、4/4 determinism；CPU Release 70/70、4/4；
-  CUDA Debug 86/86、8/8、12/12 crosscheck、2 perf pass + 2 Release-only skip；
-  CUDA Release 85/85、8/8、12/12、4/4 perf。
-- Unity：8/8；XML `AdaptorPhysX_Native/out/P1-1-unity/results.xml`。
-- perf：100k-particle K5 保守 median `5.0415 ms`、paired p95 `6.5881 ms`；
-  通过 median ≤ 8 ms、p95 < 16.667 ms。
+- 审核修正交付：superproject feature `cd97686`；native integration
+  `8590246`；Unity integration `2d9af6b`。
+- native：CPU Debug 90/90 unit、8/8 determinism；CPU Release 89/89、8/8；
+  CUDA Debug 108/108、16/16、17/17 crosscheck、2 perf pass + 3
+  Release-only skip；CUDA Release 107/107、16/16、17/17、5/5 perf。
+- Unity：32/32；XML
+  `AdaptorPhysX_Native/out/P1-1-unity/results-review.xml`。
+- perf：100k-particle K5 保守 median `5.0368 ms`、paired p95
+  `6.7639 ms`；通过 median ≤ 8 ms、p95 < 16.667 ms。
+- broken-ID query：298,701 active flags / 1,194,804 bytes，K5 保守单次
+  `0.7602 ms`。
+- 审核项：删除 current geometry 退化 no-op；fixture threshold 改为
+  warp `1.60` / weft `2.00`；constraint count 上限为 `UINT32_MAX-1`；
+  C ABI 记录 predicted-strain 语义；驻点行为与 Phase 4 查询代价均已留痕。
 - ABI / DL：v0.0 → v0.1，新增 additive cloth/bend POD 与 3 个 exports；
-  新增 DL-10。
+  本次修正不改 ABI/export/DL，当前集成线保持 v0.3 / 15 symbols；DL-10
+  保持已锁定内容。
 - blocked：无。
 
 ### P1-2：确定性撕裂与邻域应力传播
@@ -173,10 +182,13 @@
   `sync_unity_plugin.ps1` 的 `$expected` 与 Unity reflection 精确集合。
 - 允许的机械更新仅限 ABI version、additive symbol/layout expectations；
   未放宽 DL-4、确定性契约或固定 workload。
-- P1-8 交付合入后的集成点（队列报告另作后续 docs commit）：
+- P1-8 交付合入后的历史集成点：
   - superproject：`ef446595728ae33b514e10c5bc44469460afa8ec`
   - native：`f48d9c06253444ea0f43738cc4eb06d566eb03e3`
   - Unity：`6bc926e8c9fec58593b23c897134b7eb01c25081`
+- P1-1 审核修正后的当前 submodule 集成点：
+  - native：`8590246de74ed5bc72541c5c93c71cb56b51bbcd`
+  - Unity：`2d9af6bbeab47e2f25ec0f7da3e0c418d81ca5ff`
 - 三仓均位于 `phase/P1-integration`；native 与 Unity 工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。
