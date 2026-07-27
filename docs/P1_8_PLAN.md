@@ -1,39 +1,51 @@
-# P1-8 实施计划：Unity Phase 1 demo、确定性回放与 100k 性能
+# P1-8 实施计划：Unity Phase 1 demo、确定性回放与性能收官
 
 > 状态：已按 Phase 1 自动化队列授权自批准
-> 分支：`feat/P1-8-unity-demo-replay`
+> 分支：`feat/P1-8-demo-and-gates`
 > 前置：P1-5、P1-7 已完成并处于 `review`
 
-## 目标
+## 当前基线与目标
 
-交付可直接打开的 Unity 2022.3 LTS `PhaseOneDemo` 场景，把 Phase 1 已有能力组合为
-同一 fixed-tick 工作流：100k 级各向异性 cloth、stable cut/split、自碰撞、native
-render binding/readback、同 query 的精确 render cut、刀刃输入与确定性 replay。
-场景不把 `Time`、wall-clock、未种子随机数或 render frame partition 写入仿真状态。
+当前 integration 已有独立 `Assets/Scenes/PhaseOneDemo.unity`、100k row-major
+workload、fixed-tick replay、native/render coupled cut 与 Unity 100k gate。本轮不重写
+`CutTest.unity`、`ClothSim.unity`，而是在该独立场景和附加组件上完成收官复验：
+
+1. 把当前 v0.6/P1-7 active cloth-neighbor 排除纳入组合证据，证明 cut/tear 后的
+   broken IDs、裂口分离、自碰撞与 render 更新共同工作。
+2. 固化 replay 的确定性边界：同后端同操作序列 60 帧逐帧 full-state hash bit-exact；
+   CPU/CUDA 的离散 ID/count/flags exact，浮点位置仅按 DL-4。
+3. 对 100,000 initial + 250 split 的 Unity `step + position/normal readback + Mesh upload`
+   运行 K≥5 独立进程，记录最保守 median/p95、cut event、0-B steady allocation、
+   硬件与工具链。
+4. 在 native `tests/perf/` 新增独立 Phase 1 exit JSON 记录并在 README 建立独立条目；
+   不修改 DL-5 pure-distance 或 P1-1 cloth+bend workload/baseline。
+5. 在 HANDOFF 与 ROADMAP §4 对 Phase 1 五条 Exit Criteria 逐条写证据和未达标项。
 
 ## 实现
 
-1. 在 engine-neutral managed runtime 新增 `PhaseOneClothWorkload`：按 row-major stable ID
-   生成规则 cloth particles、warp/weft constraints、identity-like 三点 render bindings
-   与 triangle indices；所有容量/finite/退化输入先验证，失败不返回部分 workload。
-2. 新增 `PhaseOneReplayTimeline` / `PhaseOneReplayCursor`：命令包含连续 stable sequence ID、
-   非递减 fixed tick 与完整 `ApxCutQuery`；cursor 只在显式 tick FIFO 提交，拒绝 tick 回退
-   与漏帧，不读取 wall-clock。状态与命令使用固定 FNV-1a byte order 生成 replay hash。
-3. 新增 `PhaseOneDemoController`：默认 400×250 cloth、CUDA（不可用时可显式 fallback）、
-   `fixedDt=1/120`、每个 Unity fixed tick 提交固定 `1/60` frame delta。初始化后先用半子步
-   materialize topology；scripted replay、live `ApxBladeInteractor` 与 `ObjCut` 精切复用
-   同一 query。每帧读取 native render bindings 更新 Unity mesh，并记录状态 hash。
-4. 新增可重复生成的 `PhaseOneDemoSceneBuilder` 与 `Assets/Scenes/PhaseOneDemo.unity`；
-   场景含 Camera、Light、100k runtime cloth、精切 preview 与 fixed-tick blade。
-   所有新 Unity assets 连同 `.meta` 提交，不移动/删除 `CutTest`、`ClothSim` 或遗留脚本。
-5. 新增 `DL-16`，锁定 Phase 1 replay schema、tick/order、100k demo workload 与性能计时边界。
+1. 保持 `PhaseOneClothWorkload` 的 row-major stable IDs、199,350 warp/weft constraints、
+   100,000 render bindings 与 198,702 render triangles；用显式不同 warp/weft compliance
+   证明各向异性可调。断裂 fixture 的 threshold 远离非目标临界值。
+2. 复用 `PhaseOneReplayTimeline` / `PhaseOneReplayCursor`：contiguous sequence ID、
+   positive/non-decreasing fixed tick、deep clone、FIFO 和漏帧拒绝均保持；hash 固定
+   little-endian FNV-1a，不读取 wall-clock、随机数或 render-frame partition。
+3. 复用 `PhaseOneDemoController` / `ApxBladeInteractor` / `ObjCut`：
+   `fixedDt=1/120`，每 fixed tick 输入 `1/60`，同一 query 先 native strong commit，
+   再发布 precise render cut；每帧直接写 persistent `NativeArray`，不产生 steady GC。
+4. 增强 Unity 数值门，显式覆盖 replay 中的 cut/broken IDs、P1-7 裂口接触恢复、
+   position/normal finite、scene 的 100,250 particles 与 render cut triangles。
+5. 新增 `tests/perf/phase1_exit_unity_rtx4070_laptop.json`，包含五个原始窗口、
+   conservative 选择规则与 provenance；README 新增 “Phase 1 Unity exit workload”。
+6. 新增 DL-20，仅锁定当前 v0.6 exit 自评/证据汇总，不回改已锁定 DL-16。
 
 ## 测试与门禁
 
 - unit：workload 的 row-major IDs/counts/directions/固定顶行/render bindings/indices，
-  replay 的非法 query、sequence/tick 回退、漏帧、空时间线与 cursor strong guarantee。
+  warp/weft 参数可调，replay 的非法 query、sequence/tick 回退、漏帧、空时间线与
+  cursor strong guarantee；场景必需组件与 serialized 100k 参数精确断言。
 - determinism：同一 CPU world 与 timeline 独立运行两次 60 帧，逐帧对 cut result、
-  particle positions 与 command cursor 做 bit hash，完整 hash stream 相等。
+  particle positions、broken IDs 与 command cursor 做 bit hash，完整 hash stream
+  bit-exact；不把 CPU/CUDA float 对拍伪称为逐位一致。
 - crosscheck：CPU/CUDA 执行同一 replay；cut IDs/counts、broken constraint IDs、
   particle counts 精确相等；step 1 使用 DL-4 `1e-5`，至 60 帧使用 `1e-4`。
 - perf：Unity EditMode CUDA workload 固定为 400×250 = 100,000 initial particles、
@@ -46,12 +58,23 @@ render binding/readback、同 query 的精确 render cut、刀刃输入与确定
   P0 legacy sources 零差异。
 - Unity：每个 K5 batchmode 窗口均须 0 failed / 0 skipped / 0 compile errors，
   XML 落盘 `AdaptorPhysX_Native/out/P1-8-unity/`。
+- legacy scenes：`Assets/Scenes/CutTest.unity`、`Assets/Scenes/ClothSim.unity` 与其
+  `.meta` 相对任务起点 `git diff --exit-code`；不得移动、覆盖或重新生成。
 
 ## ABI、交付与停止线
 
-- 不改 C ABI，保持 v0.3、15-symbol 精确集合与 P1-7 plugin baseline/SHA-256；
+- 不改 C ABI，保持 v0.6、22-symbol 精确集合与 P1-7 plugin baseline/SHA-256；
   本任务不重建 DLL。
 - managed/runtime/scene 提交前确认 native clean；Unity 新资产 `.meta` 同步。
-- 不修改 P0 legacy tests、DL-4/DL-5、D1–D10 或既有 DL；不删除文件、不触碰 P0-L。
+- 不修改 P0 legacy tests、DL-4/DL-5、D1–D10 或既有 DL；不删除文件、不触碰 P0-L；
+  不把 Claude Code 尚未审核伪装为已满足。
 - 性能门失败时如实标 `blocked:perf` 并追加 P1-9，但仍完成队列报告。
-- 完成后写 `docs/P1_8_HANDOFF.md`，TASKS 状态置 `review`，不置 `done`。
+- 完成后更新 `docs/P1_8_HANDOFF.md`、`docs/PHASE1_QUEUE_REPORT.md` 与 ROADMAP §4；
+  所有 P1 任务保持/置 `review`，不置 `done`，不进入 Phase 2。
+
+## Open questions
+
+- 当前法向接触遵守 DL-6、无 friction/restitution；“卷曲”只承诺 bend/外力驱动的稳定
+  折叠与不穿透，不扩权加入切向材质。
+- 一次性 100k cut event 单独记录，不计入 steady-state 60+FPS；若超一帧不粉饰，
+  在 HANDOFF 列为产品裁决项，但不改既有 workload。
