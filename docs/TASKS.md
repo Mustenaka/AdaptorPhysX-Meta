@@ -43,7 +43,7 @@
 | P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | review | codex | P0-7,P1-1 | CPU/CUDA stable-ID 断键、单向 active flag、运行时粒子分裂与确定性 schedule rebuild；ABI v0.3；K5 保守 median 5.2034ms/p95 7.6805ms；Unity 14/14；待 CC 审核 |
 | P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | review | codex | P1-3,P1-4 | finite-segment stable clipping、三角形内部 seam pair、normal/UV 插值与 60 段 hash 全绿；100k triangles K5 保守 median 33.1249ms；Unity 19/19；待 CC 审核 |
 | P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | review | codex | P1-4 | fixed-tick stable FIFO 刀刃轨迹与 Drag/Pin grab lifecycle；100k samples K5 保守 median 31.0642ms；Unity 23/23；待 CC 审核 |
-| P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | todo | — | P0-7,P1-2 | 稳定实时 |
+| P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | doing | codex | P0-7,P1-2 | stable split particle 接入既有 CPU/CUDA 自碰撞；60 帧确定性、DL-4 对拍与 100k K5 门禁实施中 |
 | P1-8 | Unity demo 场景 + 确定性回放 + 性能 | todo | — | P1-5,P1-7 | 复用 `CutTest`/`ClothSim`;60+FPS 十万级 |
 
 **Phase 1 Exit Criteria:** 实时任意轨迹剪开+撕裂扩展 · 各向异性可见 · 切割渲染正确 · 确定性回放 · CC 审核通过。
