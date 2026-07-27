@@ -42,7 +42,7 @@
 | P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | review | codex | P1-0 | 确定性最近三角形绑定、可序列化 binding、GPU position/area-weighted normal、Unity direct NativeArray 写回；ABI v0.4/19 exports；native K5 4.4312ms、Unity K5 7.0262ms/0B GC；待 CC 审核 |
 | P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | review | codex | P0-7,P1-1 | `feat/P1-4-sim-cut`：DL-11 显式 maximum + 最低 inactive slot；ABI v0.5 / 21 exports；四配置、K5 perf、Unity 36/36 全绿，待 Claude Code 审核 |
 | P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | review | codex | P1-3,P1-4 | `feat/P1-5-render-cut`：两网格同 query 提交、normal 重建、退化/面积/孤立点/legacy 全绿；100k triangles K5 保守 median 61.2039ms、GC.Alloc 3641 blocks；Unity 42/42；待 CC 审核 |
-| P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | review | codex | P1-4 | fixed-tick stable FIFO 刀刃轨迹与 Drag/Pin grab lifecycle；100k samples K5 保守 median 31.0642ms；Unity 23/23；待 CC 审核 |
+| P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | doing | codex | P1-4 | owner=codex；`feat/P1-6-interaction`：补齐 ray picking、native kinematic pin/drag/release 与 cut+grab 记录回放；计划已自批准 |
 | P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | review | codex | P0-7,P1-2 | runtime split collision scratch + canonical seam pair；四配置/Unity 25/25 全绿；100,250 particles K5 保守 median 3.1066ms、p95 5.0950ms；待 CC 审核 |
 | P1-8 | Unity demo 场景 + 确定性回放 + 性能 | review | codex | P1-5,P1-7 | `PhaseOneDemo.unity` + fixed-tick replay/scene PlayMode 门；100,250 particles step+100k readback K5 保守 median 8.2999ms、p95 9.5147ms；Unity 30/30；待 CC 审核 |
 
