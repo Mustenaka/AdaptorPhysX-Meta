@@ -42,7 +42,7 @@
 | P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | `0c6f1b1` / `8e13216` |
 | P1-4 | review | `feat/P1-4-sim-cut` | `9a353f3` | `bf0d6d8` | `088f4d7` / `eb55a35` |
 | P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
-| P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `e67bcad` | 待本轮 merge / `fbbdf57` |
+| P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `d9b9f22` | 待本轮 merge / `fbbdf57` |
 | P1-7 | review | `feat/P1-7-seam-self-collision` | `63cd295` | `755d2fe` | `33d6c26` |
 | P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
 
@@ -169,7 +169,7 @@
 
 ### P1-6：ray 轨迹、native kinematic 抓取与 interaction replay
 
-- 当前交付：native integration `9a89634`、Unity integration `e67bcad`、
+- 当前交付：native integration `9a89634`、Unity integration `d9b9f22`、
   superproject feature pointer `fbbdf57`；三仓分支均为
   `feat/P1-6-interaction`。
 - native：CPU Debug 99/99 unit、9/9 determinism；CPU Release 98/98、9/9；
@@ -295,7 +295,7 @@
   - superproject feature pointer：`fbbdf5790502cad79cb921498c8d98dc09115d08`
   - superproject integration merge：待本轮 merge 后回填
   - native：`9a896344c88e72a5b842d511e934268cf92e8831`
-  - Unity：`e67bcad0ddb0e13473a02a2ff7e0ce3c53cd5f00`
+  - Unity：`d9b9f22297636746aa45d02f17459bd4b5012af8`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。

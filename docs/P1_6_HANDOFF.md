@@ -4,6 +4,7 @@
 
 - 状态：`review`，交 Claude Code 统一审核；未置 `done`。
 - superproject / native / Unity 分支：`feat/P1-6-interaction`。
+- integration commits：native `9a89634`、Unity `d9b9f22`。
 - native commits：
   - `4140c36` `feat(P1-6): 新增确定性运动学抓取目标`
   - `ffa7523` `test(P1-6): 覆盖抓取目标四类门禁`
@@ -12,6 +13,7 @@
   - `66818bc` `test(P1-6): 覆盖拾取抓取与记录回放`
   - `a6953d8` `build(P1-6): 同步 v0.6 Unity 插件`
   - `77897b1`、`e7e8e7d`、`3f41337`：EditMode 射线夹具生命周期、layer 与切面校准。
+  - `6b2061b` `fix(P1-6): 拒绝零 tick 回放序列`
 
 ## What
 
