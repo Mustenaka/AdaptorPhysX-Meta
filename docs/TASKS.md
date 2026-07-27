@@ -38,7 +38,7 @@
 | P1-0 | Unity native plugin 打包 + C# `NativeMethods`/SafeHandle 绑定 | done | codex | P0-8 | Windows x64 CPU/CUDA EditMode 6/6;回读兜底已实现;CC APPROVE(2026-07-26 逐项实机核对)。DL-9 已锁定(DLL+cudart 入库) |
 | P1-0a | native→Unity 构建+复制脚本(DL-9)+ 标注 DLL 为生成物 | done | codex | P1-0 | 一键构建/复制通过;本次源/目标 hash 一致;九导出、唯一 NVIDIA 直接依赖与 Unity EditMode 6/6 证明功能等价;README 已标注生成物与 VC++ 前置 |
 | P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | review | codex | P0-4 | 审核修正后四配置全绿；current 退化执行有限合法投影；K5 保守 median 5.0368ms/p95 6.7639ms，broken-ID query 0.7602ms；Unity 32/32；待 CC 审核 |
-| P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | review | codex | P1-1 | CPU/CUDA stable-ID substep 边界断裂与同帧 bend 失活；literal 裂口第 1/2 帧扩展；K5 保守 median 4.5829ms/p95 6.0099ms；Unity 10/10；待 CC 审核 |
+| P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | review | codex | P1-1 | 复验后四配置全绿；ID 0/substep 1、共享端点 ID 1/substep 2，逐帧累计 IDs 与首次 broken substep 显式入 hash 且 CPU/CUDA exact；K5 median 4.7576ms/p95 6.4417ms；Unity 32/32；待 CC 审核 |
 | P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | review | codex | P1-0 | CPU/CUDA stable-ID 三点重心映射与 ABI v0.2；K5 保守 median 4.5977ms/p95 6.2712ms；Unity 12/12；待 CC 审核 |
 | P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | review | codex | P0-7,P1-1 | CPU/CUDA stable-ID 断键、单向 active flag、运行时粒子分裂与确定性 schedule rebuild；ABI v0.3；K5 保守 median 5.2034ms/p95 7.6805ms；Unity 14/14；待 CC 审核 |
 | P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | review | codex | P1-3,P1-4 | finite-segment stable clipping、三角形内部 seam pair、normal/UV 插值与 60 段 hash 全绿；100k triangles K5 保守 median 33.1249ms；Unity 19/19；待 CC 审核 |

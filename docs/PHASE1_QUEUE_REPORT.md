@@ -10,7 +10,7 @@
 - P1-1～P1-8 全部按依赖顺序执行并合入三个仓库的 `phase/P1-integration`。
 - native `cpu/cuda × Debug/Release` 四配置在每个任务上均通过。
 - Unity 2022.3.54f1 batchmode EditMode 由 P1-1 的 8/8 增长至
-  P1-8 的 K5 各 30/30；P1-1 审核修正后的当前集成线为 32/32。
+  P1-8 的 K5 各 30/30；P1-1、P1-2 审核复验后的当前集成线为 32/32。
   所有正式结果均为 0 failed、0 skipped、0 inconclusive、0 compile errors。
 - 所有绝对性能门均通过；没有任务标记 `blocked:perf`，因此未追加 P1-9。
 - C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 升至 v0.2、
@@ -60,13 +60,21 @@
 
 ### P1-2：确定性撕裂与邻域应力传播
 
-- native：CPU Debug 76/76 unit、5/5 determinism；CPU Release 75/75、5/5；
-  CUDA Debug 92/92、10/10、13/13 crosscheck、2 perf pass + 2 Release-only skip；
-  CUDA Release 91/91、10/10、13/13、4/4 perf。
-- Unity：10/10；XML `AdaptorPhysX_Native/out/P1-2-unity/results.xml`。
-- perf：K5 保守 median `4.5829 ms`、paired p95 `6.0099 ms`；
-  通过 median ≤ 8 ms、p95 < 16.667 ms。
-- ABI / DL：保持 v0.1；无新增 DL。
+- 审核复验交付：superproject feature `47a74c1`；native integration
+  `d56bc7e`；Unity integration `1bc96b0`。
+- native：CPU Debug 90/90 unit、8/8 determinism；CPU Release 89/89、8/8；
+  CUDA Debug 108/108、16/16、17/17 crosscheck、2 perf pass + 3
+  Release-only skip；CUDA Release 107/107、16/16、17/17、5/5 perf。
+- literal trace：ID 0 / substep 1；共享端点 ID 1 / substep 2；frame 1
+  cumulative `{0}`，frame 2～60 `{0,1}`。first-broken-substep vector 与逐帧
+  cumulative IDs 显式入 CPU/CUDA hash，并精确对拍。
+- Unity：32/32；XML
+  `AdaptorPhysX_Native/out/P1-2-unity/results-review.xml`。
+- perf：K5 保守 median `4.7576 ms`、paired p95 `6.4417 ms`；
+  通过 median ≤ 8 ms、p95 < 16.667 ms；broken-ID query 保守
+  `0.8152 ms`。
+- ABI / DL：P1-2 delta 仍不改 descriptor、symbol 或 version；原始里程碑保持
+  v0.1 / 12 symbols，当前完整集成线保持 v0.3 / 15 symbols；无新增/修改 DL。
 - blocked：无。
 
 ### P1-3：确定性双网格映射
@@ -189,6 +197,9 @@
 - P1-1 审核修正后的当前 submodule 集成点：
   - native：`8590246de74ed5bc72541c5c93c71cb56b51bbcd`
   - Unity：`2d9af6bbeab47e2f25ec0f7da3e0c418d81ca5ff`
+- P1-2 审核复验后的当前 submodule 集成点：
+  - native：`d56bc7e1f9ae18aa1c09fc2d0f3babaad0e190e6`
+  - Unity：`1bc96b0d735bd40a42025e90561010ee51cb8d4d`
 - 三仓均位于 `phase/P1-integration`；native 与 Unity 工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。
