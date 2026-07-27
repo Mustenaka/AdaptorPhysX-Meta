@@ -42,7 +42,7 @@
 | P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | `0c6f1b1` / `8e13216` |
 | P1-4 | review | `feat/P1-4-sim-cut` | `9a353f3` | `bf0d6d8` | `088f4d7` / `eb55a35` |
 | P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
-| P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `0c133ae` | `eadd187` / `1947a92` |
+| P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `c3f2327` | `00011aa` / `e89e244` |
 | P1-7 | review | `feat/P1-7-seam-self-collision` | `63cd295` | `755d2fe` | `33d6c26` |
 | P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
 
@@ -169,8 +169,8 @@
 
 ### P1-6：ray 轨迹、native kinematic 抓取与 interaction replay
 
-- 当前交付：native integration `9a89634`、Unity integration `0c133ae`、
-  superproject feature pointer `1947a92`；三仓分支均为
+- 当前交付：native integration `9a89634`、Unity integration `c3f2327`、
+  superproject feature pointer `e89e244`；三仓分支均为
   `feat/P1-6-interaction`。
 - native：CPU Debug 99/99 unit、9/9 determinism；CPU Release 98/98、9/9；
   CUDA Debug 118/118、18/18 determinism、18/18 crosscheck、2 perf pass +
@@ -185,8 +185,8 @@
   hash、contiguous ID/non-decreasing tick validation 与拒绝漏帧 cursor 已落地。
 - native 100k target perf K5 保守 median `0.1276 ms`、p95 `0.2714 ms`，
   通过 `16.667/33.334 ms` 门。Unity 100k input K5 保守 median
-  `28.2163 ms`，通过 `250 ms` 门；既有 100k demo 热路径保守 median
-  `7.2952 ms`、p95 `8.5408 ms`，steady-state managed allocation `0 B`。
+  `27.6522 ms`，通过 `250 ms` 门；既有 100k demo 热路径保守 median
+  `7.2329 ms`、p95 `8.4024 ms`，steady-state managed allocation `0 B`。
 - 环境：RTX 4070 Laptop GPU（driver 596.49）、i9-13900HX、MSVC
   19.44.35226、CUDA 12.6、CMake 3.30.2、Unity 2022.3.54f1。
 - ABI / DL：v0.5→v0.6；新增 20-byte `ApxKinematicTarget` 与
@@ -294,10 +294,10 @@
   - native：`fe707cc2f7a80736c4a4b6a679afd5493636e593`
   - Unity：`2efe94567c8dc59791bcd11d671578249790daa6`
 - P1-6 native 抓取补齐后的当前集成点：
-  - superproject feature pointer：`1947a92b3fad5172db51db7ab700b23348f65a4a`
-  - superproject integration merge：`eadd1877eb4f97f5d5d1197561da21626a97535b`
+  - superproject feature pointer：`e89e244419605de1dfaf1ab0f8836bc924a41c50`
+  - superproject integration merge：`00011aa2b6d58b91c168efbe4f730b499ea1fdb6`
   - native：`9a896344c88e72a5b842d511e934268cf92e8831`
-  - Unity：`0c133ae5bbd844a223369c05b9dfb6035afbf06e`
+  - Unity：`c3f23271bc082b49bfb326af4e0e20bb44e2d39f`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。

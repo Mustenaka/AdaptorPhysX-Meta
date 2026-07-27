@@ -4,8 +4,8 @@
 
 - 状态：`review`，交 Claude Code 统一审核；未置 `done`。
 - superproject / native / Unity 分支：`feat/P1-6-interaction`。
-- integration commits：native `9a89634`、Unity `0c133ae`；superproject
-  feature pointer `1947a92`；superproject integration merge `eadd187`。
+- integration commits：native `9a89634`、Unity `c3f2327`；superproject
+  feature pointer `e89e244`；superproject integration merge `00011aa`。
 - native commits：
   - `4140c36` `feat(P1-6): 新增确定性运动学抓取目标`
   - `ffa7523` `test(P1-6): 覆盖抓取目标四类门禁`
@@ -16,6 +16,7 @@
   - `77897b1`、`e7e8e7d`、`3f41337`：EditMode 射线夹具生命周期、layer 与切面校准。
   - `6b2061b` `fix(P1-6): 拒绝零 tick 回放序列`
   - `ad22aba` `build(P1-6): 固化 integration 插件基线`
+  - `354d4bc` `fix(P1-6): 提取可挂载粒子拾取组件`
 
 ## What
 
@@ -46,7 +47,8 @@
   CUDA 100k perf。
 - Unity runtime：`NativeTypes.cs`、`NativeMethods.cs`、`NativeWorld.cs`、
   `BladeInteractionBuffers.cs`、新增 `InteractionReplay.cs` 与 `.meta`。
-- Unity input：`Assets/Scripts/APEX/Usage/ApxBladeInteractor.cs`。
+- Unity input：`Assets/Scripts/APEX/Usage/ApxBladeInteractor.cs`、
+  `ApxParticlePickTarget.cs` 与 `.meta`。
 - Unity tests：`NativeWorldEditModeTests.cs`。
 - plugin：`Assets/Plugins/AdaptorPhysX/x86_64/adaptorphysx.dll` 与 plugin README。
 - 未修改 `ApexDrag.cs`、`ApexPin.cs`、`ObjCut.cs`；未删除或移动任何文件。
@@ -101,10 +103,10 @@
   `results-final-k5.xml`。
 - ray picking→fixed-tick trajectory→`apxCut`、native pin/move/release、非法输入、
   timeline clone/validation/cursor 与 60 tick replay determinism 全绿。
-- 100k input K5 median：`25.0156 / 25.0618 / 26.1970 / 28.2163 /
-  26.1081 ms`；保守 `28.2163 ms`，通过 `250 ms` 门。
-- 既有 100k demo 热路径最保守 median `7.2952 ms`、p95 `8.5408 ms`，
-  steady-state managed allocation `0 B`；最大一次性 cut event `160.3147 ms`。
+- 100k input K5 median：`26.0645 / 26.2603 / 26.8431 / 24.7855 /
+  27.6522 ms`；保守 `27.6522 ms`，通过 `250 ms` 门。
+- 既有 100k demo 热路径最保守 median `7.2329 ms`、p95 `8.4024 ms`，
+  steady-state managed allocation `0 B`；最大一次性 cut event `163.6677 ms`。
 - 环境：NVIDIA GeForce RTX 4070 Laptop GPU（driver 596.49）、
   Intel Core i9-13900HX、MSVC 19.44.35226、CUDA 12.6、CMake 3.30.2、
   Unity 2022.3.54f1。
