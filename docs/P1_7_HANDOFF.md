@@ -10,8 +10,8 @@
 - native feature / integration：`6895db3` / `851d4b7`
 - Unity managed commits：`abbf690`、`1499fd1`、`a2918cb`
 - Unity plugin / integration：`1acae98` / `9b666c6`
-- superproject 计划 commit：`b8846b7`；最终 docs/pointer commit 与 integration
-  merge 见队列报告和本次交付记录。
+- superproject 计划 / feature 交付 / integration merge：
+  `b8846b7` / `57cfbe7` / `1904a1e`。
 
 ## What
 

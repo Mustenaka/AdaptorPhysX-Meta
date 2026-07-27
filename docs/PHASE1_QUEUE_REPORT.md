@@ -44,7 +44,7 @@
 | P1-4 | review | `feat/P1-4-sim-cut` | `9a353f3` | `bf0d6d8` | `088f4d7` / `eb55a35` |
 | P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
 | P1-6 | review | `feat/P1-6-interaction` | `9a89634` | `c3f2327` | `00011aa` / `e89e244` |
-| P1-7 | review | `feat/P1-7-self-collision` | `851d4b7` | `9b666c6` | 当前交付 merge 见 §4 |
+| P1-7 | review | `feat/P1-7-self-collision` | `851d4b7` | `9b666c6` | `1904a1e` / `57cfbe7` |
 | P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
 
 ### P1-1：布料距离、弯曲与各向异性
@@ -312,6 +312,8 @@
   - native：`9a896344c88e72a5b842d511e934268cf92e8831`
   - Unity：`c3f23271bc082b49bfb326af4e0e20bb44e2d39f`
 - P1-7 active cloth 邻边补齐后的 submodule 集成点：
+  - superproject feature：`57cfbe704e7e27d3d30ab8b2ae3c740ed9a2b0aa`
+  - superproject integration merge：`1904a1e7ce30b2d1d18c10b3aa319c147dfb45e8`
   - native：`851d4b79cdef34e00e6af6a846f533c41fb635ed`
   - Unity：`9b666c6bcc01ce941aad6038801a54a6d275b70c`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
