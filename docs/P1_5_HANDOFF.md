@@ -7,6 +7,8 @@
 - superproject commits：
   - `cc2efef` `docs(P1-5): 自批准任意轨迹精切实施计划`
   - `0edda9c` `chore(P1-5): 更新子模块实现与性能方法`
+  - `6f1bee2` `chore(P1-5): 指向子模块集成交付`
+  - integration `0f82952` `merge(P1-5): 合入任意轨迹渲染精切`
 - native commit：
   - `5b32b61` `test(P1-5): 复验渲染精切原生门禁`
   - integration `fe707cc` `merge(P1-5): 合入渲染精切原生门禁`

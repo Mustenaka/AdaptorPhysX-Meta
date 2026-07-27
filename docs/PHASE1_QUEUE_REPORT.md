@@ -14,6 +14,8 @@
   P1-3 补齐自动绑定、法线和 direct NativeArray 通路后为 K5 各 34/34。
   P1-4 按人类 DL-11 补齐显式 maximum、exact details 与无重分配门禁后为
   36/36。
+  P1-5 补齐 native/render 同 query 提交、normal 重建及遗留数值回归后为
+  K5 各 42/42。
   所有正式结果均为 0 failed、0 skipped、0 inconclusive、0 compile errors。
 - 所有绝对性能门均通过；没有任务标记 `blocked:perf`，因此未追加 P1-9。
 - C ABI 只做后向兼容增量：P1-1 升至 v0.1、P1-3 先升至 v0.2、
@@ -37,7 +39,7 @@
 | P1-2 | review | `feat/P1-2-tearing` | `c8308df` | `a1ac220` | `ff87d2a` / `290b6c4` |
 | P1-3 | review | `feat/P1-3-dual-mesh` | `6492f4d` | `4c663aa` | `0c6f1b1` / `8e13216` |
 | P1-4 | review | `feat/P1-4-sim-cut` | `9a353f3` | `bf0d6d8` | `088f4d7` / `eb55a35` |
-| P1-5 | review | `feat/P1-5-render-mesh-cut` | `de7f0ba` | `9c221e1` | `c17ed16` / `a52aaee` |
+| P1-5 | review | `feat/P1-5-render-cut` | `fe707cc` | `2efe945` | `0f82952` / `6f1bee2` |
 | P1-6 | review | `feat/P1-6-blade-input-grab` | `5b3646b` | `2cf9179` | `41f93e2` / `7cba7ed` |
 | P1-7 | review | `feat/P1-7-seam-self-collision` | `63cd295` | `755d2fe` | `33d6c26` |
 | P1-8 | review | `feat/P1-8-unity-demo-replay` | `f48d9c0` | `6bc926e` | `ef44659` |
@@ -140,12 +142,27 @@
 
 ### P1-5：确定性渲染网格任意轨迹精切
 
-- native：源码相对 P1-4 无变更；四配置复验与 P1-4 相同并全部通过。
-- Unity：K5 每窗均 19/19；正式 XML
-  `AdaptorPhysX_Native/out/P1-5-unity/results.xml`。
+- 当前交付：native integration `fe707cc`、Unity integration `2efe945`、
+  superproject feature pointer `6f1bee2` / integration merge `0f82952`；
+  分支均为 `feat/P1-5-render-cut`。
+- native：源码相对 P1-4 无变更；CPU Debug 96/96 unit、8/8 determinism；
+  CPU Release 95/95、8/8；CUDA Debug 114/114、16/16、17/17 crosscheck、
+  2 perf pass + 3 Release-only skip；CUDA Release 113/113、16/16、17/17、
+  5/5 perf。
+- Unity：K5 每窗均 42/42、0 failed/skipped/inconclusive/compile errors；正式 XML
+  `AdaptorPhysX_Native/out/P1-5-unity/results-final-review-k1.xml` 至
+  `results-final-review-k5.xml`。
+- 实现：render candidate 与 P1-4 native cut 由同一 query 联动，native 成功后
+  才发布 MeshFilter/MeshCollider；支持 finite segment/polyline、stable seam IDs、
+  area-weighted normal 重建、UV seam，并拒绝退化 triangle 与孤立 vertex。
+- legacy：`ObjCut.Cut()` 仍默认原 plane cut；`IntersectUtil.cs`、`CutTest.unity`
+  及既有 GUID 未改；无文件删除，新资产均配对 `.meta`。
 - perf：固定 251×201 vertices / 100,000 triangles，K5 保守 managed cut
-  median `33.1249 ms`；通过 median ≤ 1500 ms。
-- ABI / DL：保持 v0.3 / 15 symbols，plugin DLL 未重建；新增 DL-13。
+  median `61.2039 ms`；每窗 `GC.Alloc` median `3641` blocks，retained result
+  payload `2,852,904 bytes`；通过 median ≤ 1500 ms 与 payload ≤ 8 MiB。
+- ABI / DL：保持 v0.5 / 21 symbols；plugin DLL 未重建，SHA-256 保持
+  `8C491EFD71920FD7761F8620B963FABE4E806ADA2BA482137EC7FBF6603C907B`；
+  复用已锁定 DL-13，未新增或修改 DL。
 - blocked：无。
 
 ### P1-6：fixed-tick 刀刃输入与稳定抓取
@@ -248,6 +265,11 @@
   - superproject integration merge：`088f4d7f38c67c53b5b90aabb7fc68145c365646`
   - native：`9a353f36b954825c144e4cb5be7a259f3e854e51`
   - Unity：`bf0d6d8b68bd67edcb5e3d359b539cffdc7d27fd`
+- P1-5 复验交付后的当前集成点：
+  - superproject feature：`6f1bee24e1be083e415a35db1a3ed21444a9daa4`
+  - superproject integration merge：`0f8295288beeb8aa9dab9b9a7fb26582aee844f7`
+  - native：`fe707cc2f7a80736c4a4b6a679afd5493636e593`
+  - Unity：`2efe94567c8dc59791bcd11d671578249790daa6`
 - native 与 Unity 位于 `phase/P1-integration` 且工作树 clean。
   superproject 除用户原有未跟踪 `docs/草稿/草稿` 外 clean，该路径未读取、
   修改、暂存或提交。
