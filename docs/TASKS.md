@@ -44,7 +44,7 @@
 | P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | review | codex | P1-3,P1-4 | finite-segment stable clipping、三角形内部 seam pair、normal/UV 插值与 60 段 hash 全绿；100k triangles K5 保守 median 33.1249ms；Unity 19/19；待 CC 审核 |
 | P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | review | codex | P1-4 | fixed-tick stable FIFO 刀刃轨迹与 Drag/Pin grab lifecycle；100k samples K5 保守 median 31.0642ms；Unity 23/23；待 CC 审核 |
 | P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | review | codex | P0-7,P1-2 | runtime split collision scratch + canonical seam pair；四配置/Unity 25/25 全绿；100,250 particles K5 保守 median 3.1066ms、p95 5.0950ms；待 CC 审核 |
-| P1-8 | Unity demo 场景 + 确定性回放 + 性能 | todo | — | P1-5,P1-7 | 复用 `CutTest`/`ClothSim`;60+FPS 十万级 |
+| P1-8 | Unity demo 场景 + 确定性回放 + 性能 | doing | codex | P1-5,P1-7 | 100k runtime cloth + fixed-tick replay + 同 query native/render cut + K5 step/readback 门禁实施中 |
 
 **Phase 1 Exit Criteria:** 实时任意轨迹剪开+撕裂扩展 · 各向异性可见 · 切割渲染正确 · 确定性回放 · CC 审核通过。
 
