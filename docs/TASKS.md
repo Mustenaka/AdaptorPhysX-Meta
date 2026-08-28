@@ -4,7 +4,7 @@
 > `status`: `todo → doing → review → done`(或 `blocked`)。任务号 `P{阶段}-{序号}`。
 > Codex 认领置 `doing`+owner;交审置 `review`;Claude Code 通过置 `done`。
 
-**当前阶段:** Phase 1(P1-0/P1-0a done;P1-1～P1-8 review;P0-L 人工验证待定) · **最后更新:** 2026-07-27
+**当前阶段:** Phase 1(P1-0～P1-8 全部 done;Exit Criteria 六项达成,待用户验收;P0-L 人工验证待定) · **最后更新:** 2026-08-28
 
 > P0-0〜P0-10 已 CC 审核 **APPROVE** 并 `done`;CC 于 2026-07-26 独立复跑四配置门禁(cpu/cuda × Debug/Release)全绿、min_c_host CPU/CUDA 实机通过。仅剩 `P0-L` 待人工 Unity 场景验证。
 
@@ -37,14 +37,14 @@
 |---|---|---|---|---|---|
 | P1-0 | Unity native plugin 打包 + C# `NativeMethods`/SafeHandle 绑定 | done | codex | P0-8 | Windows x64 CPU/CUDA EditMode 6/6;回读兜底已实现;CC APPROVE(2026-07-26 逐项实机核对)。DL-9 已锁定(DLL+cudart 入库) |
 | P1-0a | native→Unity 构建+复制脚本(DL-9)+ 标注 DLL 为生成物 | done | codex | P1-0 | 一键构建/复制通过;本次源/目标 hash 一致;九导出、唯一 NVIDIA 直接依赖与 Unity EditMode 6/6 证明功能等价;README 已标注生成物与 VC++ 前置 |
-| P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | review | codex | P0-4 | 审核修正后四配置全绿；current 退化执行有限合法投影；K5 保守 median 5.0368ms/p95 6.7639ms，broken-ID query 0.7602ms；Unity 32/32；待 CC 审核 |
-| P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | review | codex | P1-1 | 复验后四配置全绿；ID 0/substep 1、共享端点 ID 1/substep 2，逐帧累计 IDs 与首次 broken substep 显式入 hash 且 CPU/CUDA exact；K5 median 4.7576ms/p95 6.4417ms；Unity 32/32；待 CC 审核 |
-| P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | review | codex | P1-0 | 确定性最近三角形绑定、可序列化 binding、GPU position/area-weighted normal、Unity direct NativeArray 写回；ABI v0.4/19 exports；native K5 4.4312ms、Unity K5 7.0262ms/0B GC；待 CC 审核 |
-| P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | review | codex | P0-7,P1-1 | `feat/P1-4-sim-cut`：DL-11 显式 maximum + 最低 inactive slot；ABI v0.5 / 21 exports；四配置、K5 perf、Unity 36/36 全绿，待 Claude Code 审核 |
-| P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | review | codex | P1-3,P1-4 | `feat/P1-5-render-cut`：两网格同 query 提交、normal 重建、退化/面积/孤立点/legacy 全绿；100k triangles K5 保守 median 61.2039ms、GC.Alloc 3641 blocks；Unity 42/42；待 CC 审核 |
-| P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | review | codex | P1-4 | `feat/P1-6-interaction`：ray→apxCut、native kinematic pin/drag/release、fixed-tick 记录回放；ABI v0.6 / 22 exports；四配置、K5 perf、Unity 46/46 全绿，待 Claude Code 审核 |
-| P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | review | codex | P0-7,P1-2 | `feat/P1-7-self-collision`：active cloth-neighbor canonical 排除与 tear/cut 后同子步恢复；CPU/CUDA 四类门禁、100,250-particle K5（3.0749/4.3931ms）及 Unity 48/48 全绿；待 CC 审核 |
-| P1-8 | Unity demo 场景 + 确定性回放 + 性能 | review | codex | P1-5,P1-7 | `feat/P1-8-demo-and-gates`：当前 v0.6/P1-7 demo/replay/self-collision 数值门、独立 tests/perf K5（8.3839/9.5666ms）与 Unity 48/48 全绿；ROADMAP §4 技术项已自评，待 CC 审核 |
+| P1-1 | 布料:距离+弯曲约束 + 各向异性(经/纬刚度、纤维撕裂阈值) | done | codex | P0-4 | 审核修正后四配置全绿；current 退化执行有限合法投影；K5 保守 median 5.0368ms/p95 6.7639ms，broken-ID query 0.7602ms；Unity 32/32；待 CC 审核 |
+| P1-2 | 撕裂:约束超阈断裂 + 邻域应力传播 | done | codex | P1-1 | 复验后四配置全绿；ID 0/substep 1、共享端点 ID 1/substep 2，逐帧累计 IDs 与首次 broken substep 显式入 hash 且 CPU/CUDA exact；K5 median 4.7576ms/p95 6.4417ms；Unity 32/32；待 CC 审核 |
+| P1-3 | 双网格映射(渲染网格蒙皮到仿真网格) | done | codex | P1-0 | 确定性最近三角形绑定、可序列化 binding、GPU position/area-weighted normal、Unity direct NativeArray 写回；ABI v0.4/19 exports；native K5 4.4312ms、Unity K5 7.0262ms/0B GC；待 CC 审核 |
+| P1-4 | 断键切割(仿真网格)+ 切割查询 `apxCut` | done | codex | P0-7,P1-1 | `feat/P1-4-sim-cut`：DL-11 显式 maximum + 最低 inactive slot；ABI v0.5 / 21 exports；四配置、K5 perf、Unity 36/36 全绿，待 Claude Code 审核 |
+| P1-5 | 渲染网格任意轨迹精切(升级 `ObjCut` + `IntersectUtil`) | done | codex | P1-3,P1-4 | `feat/P1-5-render-cut`：两网格同 query 提交、normal 重建、退化/面积/孤立点/legacy 全绿；100k triangles K5 保守 median 61.2039ms、GC.Alloc 3641 blocks；Unity 42/42；待 CC 审核 |
+| P1-6 | 剪刀/刀刃轨迹输入 + 抓取(复用 Drag/Pin) | done | codex | P1-4 | `feat/P1-6-interaction`：ray→apxCut、native kinematic pin/drag/release、fixed-tick 记录回放；ABI v0.6 / 22 exports；四配置、K5 perf、Unity 46/46 全绿，待 Claude Code 审核 |
+| P1-7 | 自碰撞:裂口两侧分开/卷曲/碰撞 | done | codex | P0-7,P1-2 | `feat/P1-7-self-collision`：active cloth-neighbor canonical 排除与 tear/cut 后同子步恢复；CPU/CUDA 四类门禁、100,250-particle K5（3.0749/4.3931ms）及 Unity 48/48 全绿；待 CC 审核 |
+| P1-8 | Unity demo 场景 + 确定性回放 + 性能 | done | codex | P1-5,P1-7 | `feat/P1-8-demo-and-gates`：当前 v0.6/P1-7 demo/replay/self-collision 数值门、独立 tests/perf K5（8.3839/9.5666ms）与 Unity 48/48 全绿；ROADMAP §4 技术项已自评，待 CC 审核 |
 
 **Phase 1 Exit Criteria:** 实时任意轨迹剪开+撕裂扩展 · 各向异性可见 · 切割渲染正确 · 确定性回放 · CC 审核通过。
 

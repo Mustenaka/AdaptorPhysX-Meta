@@ -151,12 +151,13 @@
 - [x] 切割后渲染网格拓扑正确(无裂缝穿帮、法线正确)。
 - [x] 确定性回放:同一操作序列可复现核心仿真结果。
 - [x] Phase 1 integrated 100k benchmark 达到绝对性能门且 steady managed allocation 为 0 B。
-- [ ] CC 审核通过。
+- [x] CC 审核通过。(2026-08-28)
 
-P1-8 的逐项数值证据、确定性边界与未达标项见
-`docs/P1_8_HANDOFF.md`。上面五项技术门已自评通过；CC 尚未审核，因此 Phase 1
-仍未完成，不得进入 Phase 2。P0-L 的人工场景验证仍保持
-`blocked:needs-human-validation`。
+P1-8 的逐项数值证据与确定性边界见 `docs/P1_8_HANDOFF.md`。CC 已于 2026-08-28
+完成 P1-1～P1-8 统一审核，结论 **APPROVE**，无 P0/P1 findings；四配置 native 门禁与
+Unity EditMode 48/48 均由审核者独立复跑通过，逐项证据见 `docs/PHASE1_REVIEW.md`。
+Phase 1 Exit Criteria 六项已全部满足，**待用户阶段验收后**方可进入 Phase 2
+(`WORKFLOW.md §2`)。P0-L 的人工场景验证仍保持 `blocked:needs-human-validation`。
 
 ### Phase 2 — 体素柔体切割 + 二次破坏 + 粘性
 
